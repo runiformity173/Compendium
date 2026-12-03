@@ -50,7 +50,7 @@ function loadItems(filters) {
         const el = document.createElement("div");
         el.tabIndex = 0;
         el.className = "list-group-item bg-dark text-light item";
-        el.id = spell.name + " " + spell.source;
+        el.id = DATATYPE.getHTMLId(spell);
         el.innerHTML = `
             <div class="row align-items-center g-2">
                 <div class="col-5 fw-semibold">${DATATYPE.getFirstColumn(spell)}</div>
@@ -125,7 +125,7 @@ function applyFilters(returnVal=false) {
     let result = []; // used for matching spells if returnVal else all loaded spells matching filters
     let foundAny;
     for (const spell of DATATYPE.allItems) {
-        const el = document.getElementById((spell.name + " " + spell.source) || "");
+        const el = document.getElementById(DATATYPE.getHTMLId(spell) || "");
         if (!el) continue;
         if (returnVal) {
             if (DATATYPE.matchesSearch(spell, SEARCH_QUERY)) {
@@ -143,7 +143,7 @@ function applyFilters(returnVal=false) {
         reevaluateSelectAllChecked();
         if (!foundAny && result.length) {
             const closestElement = DATATYPE.getByName(SEARCH_QUERY,list=result);
-            const el = document.getElementById(closestElement.name + " " + closestElement.source);
+            const el = document.getElementById(DATATYPE.getHTMLId(closestElement));
             if (el) {
                 document.getElementById("didYouMean").style.display = "";
                 el.style.display = "";
@@ -153,12 +153,12 @@ function applyFilters(returnVal=false) {
     return result;
 }
 function load() {
-    if (location.href.split("?")[1] == "default") DATATYPE = DATATYPES.DEFAULT;
+    if ((location.href.split("?")[1] || "").split("#")[0] == "default") DATATYPE = DATATYPES.DEFAULT;
     loadAllKeys();
     loadItems(formatFilters(selectedFilters));
     const itemName = decodeURIComponent(location.hash?.slice?.(1));
     const selectedItem = DATATYPE.getByName(itemName);
-    let target = document.getElementById(selectedItem.name + " " + selectedItem.source);
+    let target = document.getElementById(DATATYPE.getHTMLId(selectedItem));
     if (!target || itemName == "undefined") target = document.getElementById("itemOptions").firstElementChild;
     target?.click?.();
     if (target) {

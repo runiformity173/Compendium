@@ -12,6 +12,7 @@ const DATATYPES = {
         getThirdColumn: (num) => num,
         getFourthColumn: (num) => num,
         matchesSearch: (num, search) => String(num).includes(search),
+        getHTMLId: (num) => "num "+num,
         
     },
 }

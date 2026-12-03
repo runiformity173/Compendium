@@ -58,5 +58,7 @@ const spellDataType = {
         const processedSearch = search.toLowerCase();
         if (spell.name.toLowerCase().includes(processedSearch)) return true;
         return false;
-    }
+    },
+    getHTMLId: (spell) => spell.name + " " + spell.source,
+    
 }
