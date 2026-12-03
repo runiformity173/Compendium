@@ -1,6 +1,6 @@
 const DATATYPES = {
     SPELL: spellDataType,
-    TEST: {
+    DEFAULT: {
         
     },
 }

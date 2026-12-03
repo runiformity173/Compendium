@@ -1,7 +1,7 @@
 // "Closest match" spell when results are empty?
 let SEARCH_QUERY = "";
 let sortingReversed = false;
-let sortingMode = "level";
+let sortingMode = 1;
 
 function reversableCompare(a,b) {
     return (sortingReversed ? -1 : 1) * DATATYPE.compare(a,b);
@@ -12,10 +12,10 @@ function moveSortingArrow() {
         el.innerHTML = el.innerHTML.replaceAll(/[↑↓]/g,"");
     }
     let arrow = sortingReversed ? "↑" : "↓";
-    if (sortingMode == "name") headers.children[0].innerHTML += arrow;
-    if (sortingMode == "level") headers.children[1].innerHTML += arrow;
-    if (sortingMode == "school") headers.children[2].innerHTML += arrow;
-    if (sortingMode == "source") headers.children[3].innerHTML += arrow;
+    if (sortingMode == 0) headers.children[0].innerHTML += arrow;
+    if (sortingMode == 1) headers.children[1].innerHTML += arrow;
+    if (sortingMode == 2) headers.children[2].innerHTML += arrow;
+    if (sortingMode == 3) headers.children[3].innerHTML += arrow;
 }
 function clickSortMode(mode) {
     if (mode == sortingMode) sortingReversed = !sortingReversed;
@@ -29,7 +29,7 @@ function clickSortMode(mode) {
 }
 function getNameForSpell(spell,concise=true) {
     const withoutSource = spell.name.replaceAll(" ","-").toLowerCase();
-    if (concise && spell === getSpellByName(withoutSource)) {
+    if (concise && spell === DATATYPE.getByName(withoutSource)) {
         return withoutSource;
     }
     return withoutSource + "--" + spell.source;
@@ -42,7 +42,7 @@ function loadItems(filters) {
     else if (selectedSpellList && listMode == "Edit Always Prepared") {
         const preparedSet = new Set(spellLists[selectedSpellList].prepared);
         selectedObjectArray = Array.from(loadedSpellLists[selectedSpellList].filter(spell => preparedSet.has(getNameForSpell(spell,concise=false))));
-    } else selectedObjectArray = Array.from(spells);
+    } else selectedObjectArray = Array.from(DATATYPE.allItems);
     let spellSet; // spells that start checked
     if (selectedSpellList && listMode == "Edit List") {
         spellSet = new Set(spellLists[selectedSpellList].spells);
@@ -68,7 +68,7 @@ function loadItems(filters) {
         `;
         el.addEventListener("click",function () {
             window.location.replace("#"+getNameForSpell(spell));
-            document.querySelector("#displayOutput .item-display").innerHTML = getSpellHTML(spell);
+            document.querySelector("#displayOutput .item-display").innerHTML = DATATYPE.getHTML(spell);
             const popoutButton = document.createElement("button");
             popoutButton.className = "btn popout-button";
             popoutButton.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -158,7 +158,7 @@ function matchesSearch(spell, search) {
 function applyFilters(returnVal=false) {
     let result = []; // used for matching spells if returnVal else all loaded spells matching filters
     let foundAny;
-    for (const spell of spells) {
+    for (const spell of DATATYPE.allItems) {
         const el = document.getElementById((spell.name + " " + spell.source) || "");
         if (!el) continue;
         if (returnVal) {
@@ -176,7 +176,7 @@ function applyFilters(returnVal=false) {
         document.getElementById("didYouMean").style.display = "none";
         reevaluateSelectAllChecked();
         if (!foundAny && result.length) {
-            const closestElement = getSpellByName(SEARCH_QUERY,list=result);
+            const closestElement = DATATYPE.getByName(SEARCH_QUERY,list=result);
             const el = document.getElementById(closestElement.name + " " + closestElement.source);
             if (el) {
                 document.getElementById("didYouMean").style.display = "";
@@ -189,10 +189,10 @@ function applyFilters(returnVal=false) {
 function load() {
     loadAllKeys();
     loadItems(formatFilters(selectedFilters));
-    const spellName = decodeURIComponent(location.hash?.slice?.(1));
-    const spell = getSpellByName(spellName);
-    let target = document.getElementById(spell.name + " " + spell.source);
-    if (!target || spellName == "undefined") target = document.getElementById("itemOptions").firstElementChild;
+    const itemName = decodeURIComponent(location.hash?.slice?.(1));
+    const selectedItem = DATATYPE.getByName(itemName);
+    let target = document.getElementById(selectedItem.name + " " + selectedItem.source);
+    if (!target || itemName == "undefined") target = document.getElementById("itemOptions").firstElementChild;
     target?.click?.();
     if (target) {
         let scrollTarget = target;
