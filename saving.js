@@ -46,7 +46,7 @@ function loadAllKeys() {
         const spellSet = new Set(spellLists[selectedSpellList].spells);
         const orderedSpells = [];
         for (const spell of spells) {
-            const spellName = getNameForSpell(spell,concise=false);
+            const spellName = DATATYPE.getName(spell,concise=false);
             if (spellSet.has(spellName)) {
                 spellObjectReferences.push(spell);
                 orderedSpells.push(spellName);
