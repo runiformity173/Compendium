@@ -43,7 +43,7 @@ body {
     &:has(input[type=checkbox]:not(:checked)) {
         cursor: default;
         background-color: #000000 !important;
-        &.selected-spell-item {
+        &.selected-item {
             background-color: #000046 !important;
         }
         .row {
@@ -192,7 +192,7 @@ input[type=checkbox]:disabled {
     filter: sepia(2) brightness(70%) saturate(300%) hue-rotate(180deg);
     cursor: default;
 }
-.selected-spell-item {
+.selected-item {
     background-color: darkblue !important;
 }
 .popout-button {

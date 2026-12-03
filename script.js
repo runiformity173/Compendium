@@ -3,23 +3,8 @@ let SEARCH_QUERY = "";
 let sortingReversed = false;
 let sortingMode = "level";
 
-function compareSpells(a,b) {
-    if (sortingMode == "level") {
-        if (a.level != b.level) return a.level-b.level;
-    } else if (sortingMode == "name") {
-        if (a.name != b.name) return a.name.localeCompare(b.name);
-    } else if (sortingMode == "school") {
-        if (a.school != b.school) return schoolDict[a.school].localeCompare(schoolDict[b.school]);
-    } else if (sortingMode == "source") {
-        if (a.source != b.source) return a.source.localeCompare(b.source);
-    }
-    if (a.level != b.level) return a.level-b.level;
-    if (a.name != b.name) return a.name.localeCompare(b.name);
-    if (a.source != b.source) return a.source.localeCompare(b.source);
-    return 0;
-}
-function reversableCompareSpells(a,b) {
-    return (sortingReversed ? -1 : 1) * compareSpells(a,b);
+function reversableCompare(a,b) {
+    return (sortingReversed ? -1 : 1) * DATATYPE.compare(a,b);
 }
 function moveSortingArrow() {
     const headers = document.getElementById("spellListHeaders").firstElementChild;
@@ -39,7 +24,7 @@ function clickSortMode(mode) {
         sortingMode = mode;
     }
     moveSortingArrow();
-    loadSpells(formatFilters(selectedFilters));
+    loadItems(formatFilters(selectedFilters));
     saveKey("sortData");
 }
 function getNameForSpell(spell,concise=true) {
@@ -50,7 +35,7 @@ function getNameForSpell(spell,concise=true) {
     return withoutSource + "--" + spell.source;
 }
 const spellLinkNames = {};
-function loadSpells(filters) {
+function loadItems(filters) {
     document.getElementById("spellOptions").innerHTML = "";
     let selectedObjectArray;
     if (selectedSpellList && listMode == "View List") selectedObjectArray = Array.from(loadedSpellLists[selectedSpellList]);
@@ -66,7 +51,7 @@ function loadSpells(filters) {
     } else if (selectedSpellList) {
         spellSet = new Set(spellLists[selectedSpellList].prepared);
     }
-    selectedObjectArray.sort(reversableCompareSpells);
+    selectedObjectArray.sort(reversableCompare);
     for (const spell of selectedObjectArray) {
         if (!matchesFilter(spell, filters)) continue;
         const el = document.createElement("div");
@@ -97,8 +82,8 @@ function loadSpells(filters) {
                 window.open("view/#"+newUrl.split("#")[1], "_blank");
             });
             document.querySelector("#spellOutput .spell-display").appendChild(popoutButton);
-            document.querySelector(".selected-spell-item")?.classList?.remove?.("selected-spell-item");
-            el.classList.add("selected-spell-item");
+            document.querySelector(".selected-item")?.classList?.remove?.("selected-item");
+            el.classList.add("selected-item");
             el.focus({ focusVisible: false });
         });
         if (selectedSpellList) {
@@ -170,7 +155,7 @@ function matchesSearch(spell, search) {
     if (spell.name.toLowerCase().includes(processedSearch)) return true;
     return false;
 }
-function filterSpells(returnVal=false) {
+function applyFilters(returnVal=false) {
     let result = []; // used for matching spells if returnVal else all loaded spells matching filters
     let foundAny;
     for (const spell of spells) {
@@ -191,8 +176,8 @@ function filterSpells(returnVal=false) {
         document.getElementById("didYouMean").style.display = "none";
         reevaluateSelectAllChecked();
         if (!foundAny && result.length) {
-            const closestSpell = getSpellByName(SEARCH_QUERY,list=result);
-            const el = document.getElementById(closestSpell.name + " " + closestSpell.source);
+            const closestElement = getSpellByName(SEARCH_QUERY,list=result);
+            const el = document.getElementById(closestElement.name + " " + closestElement.source);
             if (el) {
                 document.getElementById("didYouMean").style.display = "";
                 el.style.display = "";
@@ -203,7 +188,7 @@ function filterSpells(returnVal=false) {
 }
 function load() {
     loadAllKeys();
-    loadSpells(formatFilters(selectedFilters));
+    loadItems(formatFilters(selectedFilters));
     const spellName = decodeURIComponent(location.hash?.slice?.(1));
     const spell = getSpellByName(spellName);
     let target = document.getElementById(spell.name + " " + spell.source);

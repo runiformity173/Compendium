@@ -249,8 +249,8 @@ function clearFilters() {
         selectedFilters[key] = [];
     }
     saveKey("selectedFilters");
-    loadSpells(formatFilters(selectedFilters));
-    filterSpells();
+    loadItems(formatFilters(selectedFilters));
+    applyFilters();
     loadFilters();
 }
 
@@ -258,7 +258,7 @@ const bsFilterModal = new bootstrap.Modal(filterModal);
 function loadFilters() {
     const filterModal = document.getElementById("filterModal");
     const modalBody = filterModal.querySelector(".modal-body");
-    document.getElementById("spellFiltersContainer").innerHTML = "";
+    document.getElementById("filtersContainer").innerHTML = "";
     let beganAdvancedFilters = false;
     let advancedBeginNode;
     for (const filter of filterOptions) {
@@ -313,8 +313,8 @@ function loadFilters() {
                         selectedFilters[filter.name].splice(selectedFilters[filter.name].indexOf("!" + i),1);
                     }
                     saveKey("selectedFilters");
-                    loadSpells(formatFilters(selectedFilters));
-                    filterSpells();
+                    loadItems(formatFilters(selectedFilters));
+                    applyFilters();
                     loadFilters();
                 });
                 modalBody.appendChild(innerPill);
@@ -322,8 +322,8 @@ function loadFilters() {
             clearButton.addEventListener("click",function() {
                 selectedFilters[filter.name] = [];
                 saveKey("selectedFilters");
-                loadSpells(formatFilters(selectedFilters));
-                filterSpells();
+                loadItems(formatFilters(selectedFilters));
+                applyFilters();
                 loadFilters();
                 for (const el of modalBody.querySelectorAll(".badge.rounded-pill")) {
                     el.classList.remove("text-bg-primary");
@@ -333,7 +333,7 @@ function loadFilters() {
             })
             bsFilterModal.show();
         })
-        document.getElementById("spellFiltersContainer").appendChild(pill);
+        document.getElementById("filtersContainer").appendChild(pill);
     }
     const pill = document.createElement("span");
     pill.classList = "badge rounded-pill text-bg-primary filter-pill cursor-pointer";
@@ -351,7 +351,7 @@ function loadFilters() {
         loadFilters();
     });
     if (filtersExpanded)
-        document.getElementById("spellFiltersContainer").insertBefore(pill,advancedBeginNode);
+        document.getElementById("filtersContainer").insertBefore(pill,advancedBeginNode);
     else
-        document.getElementById("spellFiltersContainer").appendChild(pill);
+        document.getElementById("filtersContainer").appendChild(pill);
 }
