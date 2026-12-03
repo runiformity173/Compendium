@@ -7,7 +7,7 @@ function reversableCompare(a,b) {
     return (sortingReversed ? -1 : 1) * DATATYPE.compare(a,b);
 }
 function moveSortingArrow() {
-    const headers = document.getElementById("spellListHeaders").firstElementChild;
+    const headers = document.getElementById("listHeaders").firstElementChild;
     for (const el of headers.children) {
         el.innerHTML = el.innerHTML.replaceAll(/[↑↓]/g,"");
     }
@@ -36,7 +36,7 @@ function getNameForSpell(spell,concise=true) {
 }
 const spellLinkNames = {};
 function loadItems(filters) {
-    document.getElementById("spellOptions").innerHTML = "";
+    document.getElementById("itemOptions").innerHTML = "";
     let selectedObjectArray;
     if (selectedSpellList && listMode == "View List") selectedObjectArray = Array.from(loadedSpellLists[selectedSpellList]);
     else if (selectedSpellList && listMode == "Edit Always Prepared") {
@@ -56,7 +56,7 @@ function loadItems(filters) {
         if (!matchesFilter(spell, filters)) continue;
         const el = document.createElement("div");
         el.tabIndex = 0;
-        el.className = "list-group-item bg-dark text-light spell-item";
+        el.className = "list-group-item bg-dark text-light item";
         el.id = spell.name + " " + spell.source;
         el.innerHTML = `
             <div class="row align-items-center g-2">
@@ -68,7 +68,7 @@ function loadItems(filters) {
         `;
         el.addEventListener("click",function () {
             window.location.replace("#"+getNameForSpell(spell));
-            document.querySelector("#spellOutput .spell-display").innerHTML = getSpellHTML(spell);
+            document.querySelector("#displayOutput .item-display").innerHTML = getSpellHTML(spell);
             const popoutButton = document.createElement("button");
             popoutButton.className = "btn popout-button";
             popoutButton.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -81,7 +81,7 @@ function loadItems(filters) {
                 let newUrl = window.location.href;
                 window.open("view/#"+newUrl.split("#")[1], "_blank");
             });
-            document.querySelector("#spellOutput .spell-display").appendChild(popoutButton);
+            document.querySelector("#displayOutput .item-display").appendChild(popoutButton);
             document.querySelector(".selected-item")?.classList?.remove?.("selected-item");
             el.classList.add("selected-item");
             el.focus({ focusVisible: false });
@@ -103,7 +103,7 @@ function loadItems(filters) {
             });
         }
         if (!matchesSearch(spell, SEARCH_QUERY)) {el.style.display = "none";}
-        document.getElementById("spellOptions").appendChild(el);
+        document.getElementById("itemOptions").appendChild(el);
     }
     reevaluateSelectAllChecked();
     updatePreparedFraction();
@@ -192,7 +192,7 @@ function load() {
     const spellName = decodeURIComponent(location.hash?.slice?.(1));
     const spell = getSpellByName(spellName);
     let target = document.getElementById(spell.name + " " + spell.source);
-    if (!target || spellName == "undefined") target = document.getElementById("spellOptions").firstElementChild;
+    if (!target || spellName == "undefined") target = document.getElementById("itemOptions").firstElementChild;
     target?.click?.();
     if (target) {
         let scrollTarget = target;

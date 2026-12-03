@@ -18,7 +18,7 @@
   <div class="container-fluid p-4 vh-100 text-light">
     <div class="row g-4 h-100">
 
-      <!-- Spell list -->
+      <!-- Element list -->
       <div class="col-12 col-lg-8 h-100">
         <div class="card shadow-sm h-100 bg-dark">
           <div class="card-body h-100">
@@ -30,12 +30,12 @@
                     type="search"
                     name="search"
                     class="form-control bg-dark border-bottom-0"
-                    id="spellSearchbar"
+                    id="searchbar"
                     placeholder="Search spells..."
                     oninput="SEARCH_QUERY = this.value;applyFilters();"
                   >
                   <span class="input-group-text p-0 bg-dark text-light border-bottom-0 position-absolute end-0 h-100 cursor-pointer" id="magnifyingGlass">
-                    <label for="spellSearchbar" class="w-100 cursor-pointer">
+                    <label for="searchbar" class="w-100 cursor-pointer">
                       <div style="-webkit-transform: rotate(45deg); 
                                     -moz-transform: rotate(45deg); 
                                       -o-transform: rotate(45deg);
@@ -87,7 +87,7 @@
 
             <!-- Spell list -->
             <div class="border rounded flex-grow-1 position-relative overflow-hidden d-flex flex-column" style="height: 600px;" id="spellListContainer">
-              <div class="list-group-item bg-dark text-light" id="spellListHeaders">
+              <div class="list-group-item bg-dark text-light" id="listHeaders">
                 <div class="row align-items-center g-2 text-secondary">
                   <div class="col-5 fw-semibold cursor-pointer" onclick="clickSortMode('name')">Name</div>
                   <div class="col-2 cursor-pointer" onclick="clickSortMode('level')">Level</div>
@@ -103,7 +103,7 @@
               </div>
               <div class="list-group list-group-flush overflow-y-auto overflow-x-hidden">
                 <div id="didYouMean" style="display: none;border-bottom: 1px white solid;">No matches found, displaying closest result:</div>
-                <div id="spellOptions">
+                <div id="itemOptions">
 
                 </div>
               </div>
@@ -113,12 +113,12 @@
         </div>
       </div>
 
-      <!-- Spell display -->
+      <!-- Inner display -->
       <div class="col-12 col-lg-4 h-100">
         <div class="card shadow-sm h-100 text-dark overflow-auto bg-dark">
           <div class="card-body">
-            <div id="spellOutput">
-              <div class="spell-display">
+            <div id="displayOutput">
+              <div class="item-display">
 
               </div>
             </div>

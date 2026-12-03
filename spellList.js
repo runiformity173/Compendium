@@ -34,7 +34,7 @@ function selectAllCheckbox(val) {
 function reevaluateSelectAllChecked() {
     let anyChecked = false;
     let anyUnchecked = false;
-    for (const el of document.querySelectorAll("#spellOptions .list-group-item input[type=checkbox]")) {
+    for (const el of document.querySelectorAll("#itemOptions .list-group-item input[type=checkbox]")) {
         if (el.closest(".list-group-item").style.display == "none") continue;
         if (el.checked) anyChecked = true;
         else anyUnchecked = true;
