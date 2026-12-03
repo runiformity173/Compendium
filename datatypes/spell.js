@@ -265,4 +265,6 @@ const spellDataType = {
             }
         }
     ],
+    ANDFilters: new Set(["Misc"]),
+    firstAdvancedFilter: "Casting Time",
 }

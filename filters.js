@@ -14,7 +14,7 @@ function formatFilters(filters) {
                     field: DATATYPE.fieldMap[field],
                     value: i.slice(1),
                 });
-            } else if (field == "Misc") {
+            } else if (DATATYPE.ANDFilters.has(field)) {
                 final.filters.push({
                     mode: "IS",
                     field: DATATYPE.fieldMap[field],
@@ -58,7 +58,7 @@ function loadFilters() {
     for (const filter of DATATYPE.filterOptions) {
         const selected = selectedFilters[filter.name] || [];
         const pill = document.createElement("span");
-        if (filter.name == "Casting Time") {
+        if (filter.name == DATATYPE.firstAdvancedFilter) {
             beganAdvancedFilters = true;
             advancedBeginNode = pill;
         }
