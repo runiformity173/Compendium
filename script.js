@@ -154,6 +154,7 @@ function applyFilters(returnVal=false) {
 }
 function load() {
     if ((location.href.split("?")[1] || "").split("#")[0] == "default") DATATYPE = DATATYPES.DEFAULT;
+    for (const i of DATATYPE.filterOptions) selectedFilters[i.name] = [];
     loadAllKeys();
     loadItems(formatFilters(selectedFilters));
     const itemName = decodeURIComponent(location.hash?.slice?.(1));

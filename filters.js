@@ -1,210 +1,4 @@
-const filterOptions = [
-    {
-        name: "Source",
-        options: Object.fromEntries(Object.keys(sourceDict).map(o=>[o,o]))
-    },
-    {
-        name: "Level",
-        options: {
-            0:"Cantrip",
-            1:"1st",
-            2:"2nd",
-            3:"3rd",
-            4:"4th",
-            5:"5th",
-            6:"6th",
-            7:"7th",
-            8:"8th",
-            9:"9th",
-        }
-    },
-    {
-        name: "Class",
-        options: {
-            "Artificer":"Artificer",
-            "Bard":"Bard",
-            "Cleric":"Cleric",
-            "Druid":"Druid",
-            "Paladin":"Paladin",
-            "Ranger":"Ranger",
-            "Sorcerer":"Sorcerer",
-            "Warlock":"Warlock",
-            "Wizard":"Wizard",
-        }
-    },
-    {
-        name: "School",
-        options: {
-            "A":"Abjuration",
-            "C":"Conjuration",
-            "D":"Divination",
-            "E":"Enchantment",
-            "V":"Evocation",
-            "I":"Illusion",
-            "N":"Necromancy",
-            "T":"Transmutation",
-        }
-    },
-    {
-        name: "Misc",
-        options: {
-            "C": "Concentration",
-            "R": "Ritual",
-            "V": "Verbal",
-            "S": "Somatic",
-            "M": "Material",
-            "MC": "Material with Cost",
-            "CM": "Consumed Material",
-        }
-    },
-    {
-        name: "Casting Time",
-        options: {
-            "action":"Action",
-            "bonus":"Bonus Action",
-            "reaction":"Reaction",
-            "minute":"Minutes",
-            "hour":"Hours",
-        }
-    },
-    {
-        name: "Duration",
-        options: {
-            "instant":"Instantaneous",
-            "round":"Round",
-            "minute":"Minutes",
-            "hour":"Hours",
-            "day":"Days",
-            "permanent":"Permanent",
-            "special":"Special",
-        }
-    },
-    {
-        name: "Effects",
-        options: {
-            "AAD": "Additional Attack Damage",
-            "OBJ": "Affects Objects",
-            "LGT": "Creates Light",
-            "LGTS": "Creates Sunlight",
-            "DFT": "Difficult Terrain",
-            "FMV": "Forced Movement",
-            "ADV": "Grants Advantage",
-            "THP": "Grants Temporary Hit Points",
-            "HL": "Healing",
-            "MAC": "Modifies AC",
-            "OBS": "Obscures Vision",
-            "PRM": "Permanent Effects",
-            "PIR": "Permanent If Repeated",
-            "PS": "Plane Shifting",
-            "SGT": "Requires Sight",
-            "RO": "Rollable Effects",
-            "SCL": "Scaling Effects",
-            "SCT": "Scaling Targets",
-            "SMN": "Summons Creature",
-            "TP": "Teleportation",
-            "UBA": "Uses Bonus Action",
-        }
-    },
-    {
-        name: "Damage",
-        options: {
-            "acid": "Acid",
-            "bludgeoning": "Bludgeoning",
-            "cold": "Cold",
-            "fire": "Fire",
-            "force": "Force",
-            "lightning": "Lightning",
-            "necrotic": "Necrotic",
-            "piercing": "Piercing",
-            "poison": "Poison",
-            "psychic": "Psychic",
-            "radiant": "Radiant",
-            "slashing": "Slashing",
-            "thunder": "Thunder",
-        }
-    },
-    {
-        name: "Condition",
-        options: {
-            "blinded": "Blinded",
-            "charmed": "Charmed",
-            "deafened": "Deafened",
-            "frightened": "Frightened",
-            "grappled": "Grappled",
-            "incapacitated": "Incapacitated",
-            "invisible": "Invisible",
-            "paralyzed": "Paralyzed",
-            "petrified": "Petrified",
-            "poisoned": "Poisoned",
-            "prone": "Prone",
-            "restrained": "Restrained",
-            "stunned": "Stunned",
-            "unconscious": "Unconscious",
-        }
-    },
-    {
-        name: "Save",
-        options: {
-            "strength": "Strength",
-            "dexterity": "Dexterity",
-            "constitution": "Constitution",
-            "intelligence": "Intelligence",
-            "wisdom": "Wisdom",
-            "charisma": "Charisma",
-        }
-    },
-    {
-        name: "Attack",
-        options: {
-            "R": "Ranged",
-            "M": "Melee",
-        }
-    },
-    {
-        name: "Area",
-        options: {
-            "ST":"Single Target",
-            "MT":"Multiple Targets",
-            "S":"Sphere",
-            "L":"Line",
-            "N":"Cone",
-            "C":"Cube",
-            "Y":"Cylinder",
-            "W":"Wall",
-            "R":"Circle",
-            "Q":"Square",
-            "H":"Hemisphere",
-        }
-    },
-    {
-        name: "Range",
-        options: {
-            "self":"Self",
-            "touch":"Touch",
-            "point":"Point",
-            "area":"Self (Area)",
-            "special":"Special",
-        }
-    }
-];
-const fieldMap = {
-    "Source":"source",
-    "Level":"level",
-    "School":"school",
-    "Class":"classes",
-    "Casting Time":"time",
-    "Duration":"duration",
-    "Misc":"special",
-    "Effects":"miscTags",
-    "Damage":"damageInflict",
-    "Condition":"conditionInflict",
-    "Save":"savingThrow",
-    "Attack":"spellAttack",
-    "Area":"areaTags",
-    "Range":"range",
-};
 const selectedFilters = {};
-for (const i of filterOptions) selectedFilters[i.name] = [];
 let filtersExpanded = false;
 
 function formatFilters(filters) {
@@ -217,19 +11,19 @@ function formatFilters(filters) {
             if (i[0] == "!") {
                 final.filters.push({
                     mode: "NOT",
-                    field: fieldMap[field],
+                    field: DATATYPE.fieldMap[field],
                     value: i.slice(1),
                 });
             } else if (field == "Misc") {
                 final.filters.push({
                     mode: "IS",
-                    field: fieldMap[field],
+                    field: DATATYPE.fieldMap[field],
                     value: i,
                 });
             } else {
                 yesses.push({
                     mode: "IS",
-                    field: fieldMap[field],
+                    field: DATATYPE.fieldMap[field],
                     value: i,
                 });
             }
@@ -261,8 +55,8 @@ function loadFilters() {
     document.getElementById("filtersContainer").innerHTML = "";
     let beganAdvancedFilters = false;
     let advancedBeginNode;
-    for (const filter of filterOptions) {
-        const selected = selectedFilters[filter.name];
+    for (const filter of DATATYPE.filterOptions) {
+        const selected = selectedFilters[filter.name] || [];
         const pill = document.createElement("span");
         if (filter.name == "Casting Time") {
             beganAdvancedFilters = true;
@@ -338,7 +132,7 @@ function loadFilters() {
     const pill = document.createElement("span");
     pill.classList = "badge rounded-pill text-bg-primary filter-pill cursor-pointer";
     let label = "More...";
-    if (!filtersExpanded && !filterOptions.map((o,i)=>(i > 4 && selectedFilters[o.name].length)).some(Boolean)) {
+    if (!filtersExpanded && !DATATYPE.filterOptions.map((o,i)=>(i > 4 && selectedFilters[o.name].length)).some(Boolean)) {
         pill.classList.remove("text-bg-primary");
         pill.classList.add("text-bg-secondary");
         // label += "None";
