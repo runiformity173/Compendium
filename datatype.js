@@ -1,6 +1,7 @@
 const DATATYPES = {
     SPELL: spellDataType,
     DEFAULT: {
+        pluralName: "nums",
         allItems: [1,2,3],
         compare: (a,b) => (a-b),
         getHTML: (num) => (`<p>${num}</p>`),

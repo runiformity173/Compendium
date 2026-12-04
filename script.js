@@ -154,6 +154,15 @@ function applyFilters(returnVal=false) {
 }
 function load() {
     if ((location.href.split("?")[1] || "").split("#")[0] == "default") DATATYPE = DATATYPES.DEFAULT;
+    if (DATATYPE == DATATYPES.SPELL) {
+        const searchDiv = document.querySelector("div:has(> div > #viewModeSelector) .col-sm-12");
+        searchDiv.classList.remove("col-sm-12");
+        searchDiv.classList.add("col-sm-9");
+        searchDiv.nextElementSibling.classList.remove("d-none");
+    } else {    
+        
+    }
+    document.getElementById("searchbar").placeholder = `Search ${DATATYPE.pluralName}...`;
     for (const i of DATATYPE.filterOptions) selectedFilters[i.name] = [];
     loadAllKeys();
     loadItems(formatFilters(selectedFilters));
