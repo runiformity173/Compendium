@@ -159,8 +159,6 @@ function load() {
         searchDiv.classList.remove("col-sm-12");
         searchDiv.classList.add("col-sm-9");
         searchDiv.nextElementSibling.classList.remove("d-none");
-    } else {    
-        
     }
     document.getElementById("searchbar").placeholder = `Search ${DATATYPE.pluralName}...`;
     for (const i of DATATYPE.filterOptions) selectedFilters[i.name] = [];
