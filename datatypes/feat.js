@@ -7,7 +7,7 @@ function getNameForFeat(feat,concise=true) {
 }
 function getFeatByName(name,list=feats) {
     const featName = name.split("--")[0].toLowerCase().replaceAll("-"," ");
-    if (name.includes("--") && list==spells) {
+    if (name.includes("--") && list==feats) {
         const featSource = name.split("--")[1].toLowerCase();
         for (const feat of list) {
             if (feat.name.toLowerCase() == featName && featSource == feat.source.toLowerCase()) {
