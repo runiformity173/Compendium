@@ -1,16 +1,16 @@
 import json
 final = ""
 
-with open("data/spell-index.json","r") as fl:
+with open("data/spells/index.json","r") as fl:
     index = json.load(fl)
 spells = []
 for key in index:
-    with open("data/"+index[key],"r") as fl:
+    with open("data/spells/"+index[key],"r") as fl:
         spells.extend(json.load(fl)["spell"])
 
 foundSources = {}
 
-with open("data/spell-sources.json","r") as fl:
+with open("data/spells/sources.json","r") as fl:
     spellClasses = json.load(fl)
 for spell in spells:
     srcs = set()
@@ -46,5 +46,5 @@ sourceDict = dict(sorted(sourceDict.items(),key=lambda x:(-foundSources[x[0]],x[
 
 final += "const sourceDict = " + json.dumps(sourceDict) + ";\n"
 
-with open("data.js","w") as fl:
+with open("data/spells.js","w") as fl:
     fl.write(final)

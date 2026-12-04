@@ -1,36 +1,21 @@
 // "Closest match" spell when results are empty?
 let SEARCH_QUERY = "";
 let sortingReversed = false;
-let sortingMode = "level";
+let sortingMode = 1;
 
-function compareSpells(a,b) {
-    if (sortingMode == "level") {
-        if (a.level != b.level) return a.level-b.level;
-    } else if (sortingMode == "name") {
-        if (a.name != b.name) return a.name.localeCompare(b.name);
-    } else if (sortingMode == "school") {
-        if (a.school != b.school) return schoolDict[a.school].localeCompare(schoolDict[b.school]);
-    } else if (sortingMode == "source") {
-        if (a.source != b.source) return a.source.localeCompare(b.source);
-    }
-    if (a.level != b.level) return a.level-b.level;
-    if (a.name != b.name) return a.name.localeCompare(b.name);
-    if (a.source != b.source) return a.source.localeCompare(b.source);
-    return 0;
-}
-function reversableCompareSpells(a,b) {
-    return (sortingReversed ? -1 : 1) * compareSpells(a,b);
+function reversableCompare(a,b) {
+    return (sortingReversed ? -1 : 1) * DATATYPE.compare(a,b);
 }
 function moveSortingArrow() {
-    const headers = document.getElementById("spellListHeaders").firstElementChild;
+    const headers = document.getElementById("listHeaders").firstElementChild;
     for (const el of headers.children) {
         el.innerHTML = el.innerHTML.replaceAll(/[↑↓]/g,"");
     }
     let arrow = sortingReversed ? "↑" : "↓";
-    if (sortingMode == "name") headers.children[0].innerHTML += arrow;
-    if (sortingMode == "level") headers.children[1].innerHTML += arrow;
-    if (sortingMode == "school") headers.children[2].innerHTML += arrow;
-    if (sortingMode == "source") headers.children[3].innerHTML += arrow;
+    if (sortingMode == 0) headers.children[0].innerHTML += arrow;
+    if (sortingMode == 1) headers.children[1].innerHTML += arrow;
+    if (sortingMode == 2) headers.children[2].innerHTML += arrow;
+    if (sortingMode == 3) headers.children[3].innerHTML += arrow;
 }
 function clickSortMode(mode) {
     if (mode == sortingMode) sortingReversed = !sortingReversed;
@@ -39,25 +24,18 @@ function clickSortMode(mode) {
         sortingMode = mode;
     }
     moveSortingArrow();
-    loadSpells(formatFilters(selectedFilters));
+    loadItems(formatFilters(selectedFilters));
     saveKey("sortData");
 }
-function getNameForSpell(spell,concise=true) {
-    const withoutSource = spell.name.replaceAll(" ","-").toLowerCase();
-    if (concise && spell === getSpellByName(withoutSource)) {
-        return withoutSource;
-    }
-    return withoutSource + "--" + spell.source;
-}
 const spellLinkNames = {};
-function loadSpells(filters) {
-    document.getElementById("spellOptions").innerHTML = "";
+function loadItems(filters) {
+    document.getElementById("itemOptions").innerHTML = "";
     let selectedObjectArray;
     if (selectedSpellList && listMode == "View List") selectedObjectArray = Array.from(loadedSpellLists[selectedSpellList]);
     else if (selectedSpellList && listMode == "Edit Always Prepared") {
         const preparedSet = new Set(spellLists[selectedSpellList].prepared);
-        selectedObjectArray = Array.from(loadedSpellLists[selectedSpellList].filter(spell => preparedSet.has(getNameForSpell(spell,concise=false))));
-    } else selectedObjectArray = Array.from(spells);
+        selectedObjectArray = Array.from(loadedSpellLists[selectedSpellList].filter(spell => preparedSet.has(DATATYPE.getName(spell,concise=false))));
+    } else selectedObjectArray = Array.from(DATATYPE.allItems);
     let spellSet; // spells that start checked
     if (selectedSpellList && listMode == "Edit List") {
         spellSet = new Set(spellLists[selectedSpellList].spells);
@@ -66,24 +44,24 @@ function loadSpells(filters) {
     } else if (selectedSpellList) {
         spellSet = new Set(spellLists[selectedSpellList].prepared);
     }
-    selectedObjectArray.sort(reversableCompareSpells);
+    selectedObjectArray.sort(reversableCompare);
     for (const spell of selectedObjectArray) {
         if (!matchesFilter(spell, filters)) continue;
         const el = document.createElement("div");
         el.tabIndex = 0;
-        el.className = "list-group-item bg-dark text-light spell-item";
-        el.id = spell.name + " " + spell.source;
+        el.className = "list-group-item bg-dark text-light item";
+        el.id = DATATYPE.getHTMLId(spell);
         el.innerHTML = `
             <div class="row align-items-center g-2">
-                <div class="col-5 fw-semibold">${spell.name}</div>
-                <div class="col-2">${["Cantrip","1st","2nd","3rd","4th","5th","6th","7th","8th","9th"][spell.level]}</div>
-                <div class="col-3">${schoolDict[spell.school]}</div>
-                <div class="col-1">${spell.source}</div>
+                <div class="col-5 fw-semibold">${DATATYPE.getFirstColumn(spell)}</div>
+                <div class="col-2">${DATATYPE.getSecondColumn(spell)}</div>
+                <div class="col-3">${DATATYPE.getThirdColumn(spell)}</div>
+                <div class="col-1">${DATATYPE.getFourthColumn(spell)}</div>
             </div>
         `;
         el.addEventListener("click",function () {
-            window.location.replace("#"+getNameForSpell(spell));
-            document.querySelector("#spellOutput .spell-display").innerHTML = getSpellHTML(spell);
+            window.location.replace("#"+DATATYPE.getName(spell));
+            document.querySelector("#displayOutput .item-display").innerHTML = DATATYPE.getHTML(spell);
             const popoutButton = document.createElement("button");
             popoutButton.className = "btn popout-button";
             popoutButton.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -94,15 +72,15 @@ function loadSpells(filters) {
             `;
             popoutButton.addEventListener("click",function (e) {
                 let newUrl = window.location.href;
-                window.open("view/#"+newUrl.split("#")[1], "_blank");
+                window.open("view/?"+DATATYPE.name+"#"+newUrl.split("#")[1], "_blank");
             });
-            document.querySelector("#spellOutput .spell-display").appendChild(popoutButton);
-            document.querySelector(".selected-spell-item")?.classList?.remove?.("selected-spell-item");
-            el.classList.add("selected-spell-item");
+            document.querySelector("#displayOutput .item-display").appendChild(popoutButton);
+            document.querySelector(".selected-item")?.classList?.remove?.("selected-item");
+            el.classList.add("selected-item");
             el.focus({ focusVisible: false });
         });
         if (selectedSpellList) {
-            const spellName = getNameForSpell(spell,concise=false);
+            const spellName = DATATYPE.getName(spell,concise=false);
             const nel = document.createElement("div");
             nel.className = "position-absolute top-0";
             nel.style.width = "10%";
@@ -117,8 +95,8 @@ function loadSpells(filters) {
                 }
             });
         }
-        if (!matchesSearch(spell, SEARCH_QUERY)) {el.style.display = "none";}
-        document.getElementById("spellOptions").appendChild(el);
+        if (!DATATYPE.matchesSearch(spell, SEARCH_QUERY)) {el.style.display = "none";}
+        document.getElementById("itemOptions").appendChild(el);
     }
     reevaluateSelectAllChecked();
     updatePreparedFraction();
@@ -130,30 +108,8 @@ function matchesFilter(spell, filter) {
         return !matchesFilter(spell, filter.filter);
     }
     if (["IS","NOT"].includes(filter.mode)) {
-        let matches;
-        if (filter.field == "time") {
-            matches = spell[filter.field].map(o=>o.unit).includes(filter.value);
-        } else if (filter.field == "range") {
-            matches = spell[filter.field].type == filter.value || spell[filter.field].distance?.type == filter.value;
-            if (filter.value == "area") matches = !["special","point"].includes(spell[filter.field].type);
-            else if (["self","touch"].includes(spell[filter.field].distance?.type)) matches = spell[filter.field].distance?.type == filter.value;
-            else if (filter.value == "point") matches = spell[filter.field].type == "point";
-        } else if (filter.field == "duration") {
-            matches = spell[filter.field].map(o=>(o.type == "timed" ? o.duration.type : o.type)).includes(filter.value);
-        } else if (filter.field == "special") {
-            if (filter.value == "C") matches = spell.duration.map(o=>o.concentration).some(o=>o);
-            if (filter.value == "R") matches = !!spell.meta?.ritual;
-            if (filter.value == "V") matches = !!spell.components?.v;
-            if (filter.value == "S") matches = !!spell.components?.s;
-            if (filter.value == "M") matches = !!spell.components?.m;
-            if (filter.value == "MC") matches = !!spell.components?.m?.cost;
-            if (filter.value == "CM") matches = !!spell.components?.m?.consume;
-        } else {
-            matches = spell[filter.field] == filter.value || 
-            Array.isArray(spell[filter.field]) && spell[filter.field].includes(filter.value);
-        }
         const expected = filter.mode == "IS";
-        return matches == expected;
+        return expected == DATATYPE.filterMatch(spell, filter);
     }
     const reversed = ["MAX_ONE","NONE"].includes(filter.mode);
     const mode = {"ALL":"AND","ANY":"OR","MAX_ONE":"AND","NONE":"OR"}[filter.mode];
@@ -165,24 +121,19 @@ function matchesFilter(spell, filter) {
     if (mode == "OR") return reversed;
     else if (mode == "AND") return !reversed;
 }
-function matchesSearch(spell, search) {
-    const processedSearch = search.toLowerCase();
-    if (spell.name.toLowerCase().includes(processedSearch)) return true;
-    return false;
-}
-function filterSpells(returnVal=false) {
+function applyFilters(returnVal=false) {
     let result = []; // used for matching spells if returnVal else all loaded spells matching filters
     let foundAny;
-    for (const spell of spells) {
-        const el = document.getElementById((spell.name + " " + spell.source) || "");
+    for (const spell of DATATYPE.allItems) {
+        const el = document.getElementById(DATATYPE.getHTMLId(spell) || "");
         if (!el) continue;
         if (returnVal) {
-            if (matchesSearch(spell, SEARCH_QUERY)) {
+            if (DATATYPE.matchesSearch(spell, SEARCH_QUERY)) {
                 result.push(spell);
             }
         } else {
             result.push(spell);
-            const matches = matchesSearch(spell, SEARCH_QUERY);
+            const matches = DATATYPE.matchesSearch(spell, SEARCH_QUERY);
             el.style.display = matches ? "" : "none";
             if (matches) foundAny = true;
         }
@@ -191,8 +142,8 @@ function filterSpells(returnVal=false) {
         document.getElementById("didYouMean").style.display = "none";
         reevaluateSelectAllChecked();
         if (!foundAny && result.length) {
-            const closestSpell = getSpellByName(SEARCH_QUERY,list=result);
-            const el = document.getElementById(closestSpell.name + " " + closestSpell.source);
+            const closestElement = DATATYPE.getByName(SEARCH_QUERY,list=result);
+            const el = document.getElementById(DATATYPE.getHTMLId(closestElement));
             if (el) {
                 document.getElementById("didYouMean").style.display = "";
                 el.style.display = "";
@@ -202,12 +153,21 @@ function filterSpells(returnVal=false) {
     return result;
 }
 function load() {
+    setDatatype();
+    if (DATATYPE == DATATYPES.SPELL) {
+        const searchDiv = document.querySelector("div:has(> div > #viewModeSelector) .col-sm-12");
+        searchDiv.classList.remove("col-sm-12");
+        searchDiv.classList.add("col-sm-9");
+        searchDiv.nextElementSibling.classList.remove("d-none");
+    }
+    document.getElementById("searchbar").placeholder = `Search ${DATATYPE.pluralName}...`;
+    for (const i of DATATYPE.filterOptions) selectedFilters[i.name] = [];
     loadAllKeys();
-    loadSpells(formatFilters(selectedFilters));
-    const spellName = decodeURIComponent(location.hash?.slice?.(1));
-    const spell = getSpellByName(spellName);
-    let target = document.getElementById(spell.name + " " + spell.source);
-    if (!target || spellName == "undefined") target = document.getElementById("spellOptions").firstElementChild;
+    loadItems(formatFilters(selectedFilters));
+    const itemName = decodeURIComponent(location.hash?.slice?.(1));
+    const selectedItem = DATATYPE.getByName(itemName);
+    let target = document.getElementById(DATATYPE.getHTMLId(selectedItem));
+    if (!target || itemName == "undefined") target = document.getElementById("itemOptions").firstElementChild;
     target?.click?.();
     if (target) {
         let scrollTarget = target;

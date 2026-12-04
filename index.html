@@ -14,28 +14,34 @@
   <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
 </head>
 
-<body onload="load();">
+<body onload="load();document.getElementById('loading').classList.add('loaded');">
+  <div id="loading">
+    <div class="spinnerContainer">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  </div>
   <div class="container-fluid p-4 vh-100 text-light">
     <div class="row g-4 h-100">
 
-      <!-- Spell list -->
+      <!-- Element list -->
       <div class="col-12 col-lg-8 h-100">
         <div class="card shadow-sm h-100 bg-dark">
           <div class="card-body h-100">
             <div class="row">
-              <div class="col-12 col-sm-9">
+              <div class="col-12 col-sm-12">
                 <div class="input-group">
                   
                   <input
                     type="search"
                     name="search"
                     class="form-control bg-dark border-bottom-0"
-                    id="spellSearchbar"
-                    placeholder="Search spells..."
-                    oninput="SEARCH_QUERY = this.value;filterSpells();"
+                    id="searchbar"
+                    oninput="SEARCH_QUERY = this.value;applyFilters();"
                   >
                   <span class="input-group-text p-0 bg-dark text-light border-bottom-0 position-absolute end-0 h-100 cursor-pointer" id="magnifyingGlass">
-                    <label for="spellSearchbar" class="w-100 cursor-pointer">
+                    <label for="searchbar" class="w-100 cursor-pointer">
                       <div style="-webkit-transform: rotate(45deg); 
                                     -moz-transform: rotate(45deg); 
                                       -o-transform: rotate(45deg);
@@ -52,7 +58,7 @@
                     <!-- <button class="btn btn-sm btn-outline-light">
                       Edit Advanced Filters
                     </button> -->
-                    <div class="d-flex flex-wrap gap-2" id="spellFiltersContainer">&#8203;</div>
+                    <div class="d-flex flex-wrap gap-2" id="filtersContainer">&#8203;</div>
                     <button type="button" class="btn btn-outline-light position-absolute top-0 end-0 border-top-0 border-end-0" onclick="clearFilters()">
                       Clear
                     </button>
@@ -62,7 +68,7 @@
                   </div>
                 </div>
               </div>
-              <div class="col-12 col-sm-3 mb-3 d-flex flex-column">
+              <div class="col-12 col-sm-3 mb-3 d-flex flex-column d-none">
                 <select
                   class="bg-dark form-select text-light rounded-0 cursor-pointer border-bottom-0"
                   onchange="setViewMode(this.value)"
@@ -87,12 +93,12 @@
 
             <!-- Spell list -->
             <div class="border rounded flex-grow-1 position-relative overflow-hidden d-flex flex-column" style="height: 600px;" id="spellListContainer">
-              <div class="list-group-item bg-dark text-light" id="spellListHeaders">
+              <div class="list-group-item bg-dark text-light" id="listHeaders">
                 <div class="row align-items-center g-2 text-secondary">
-                  <div class="col-5 fw-semibold cursor-pointer" onclick="clickSortMode('name')">Name</div>
-                  <div class="col-2 cursor-pointer" onclick="clickSortMode('level')">Level</div>
-                  <div class="col-3 cursor-pointer" onclick="clickSortMode('school')">School</div>
-                  <div class="col-1 cursor-pointer" onclick="clickSortMode('source')">Source</div>
+                  <div class="col-5 fw-semibold cursor-pointer" onclick="clickSortMode(0)">Name</div>
+                  <div class="col-2 cursor-pointer" onclick="clickSortMode(1)">Level</div>
+                  <div class="col-3 cursor-pointer" onclick="clickSortMode(2)">School</div>
+                  <div class="col-1 cursor-pointer" onclick="clickSortMode(3)">Source</div>
                   <div class="col-1">
                     <span id="spellPreparedSpan"></span>
                     <div id="selectAllCheckboxContainer">
@@ -103,7 +109,7 @@
               </div>
               <div class="list-group list-group-flush overflow-y-auto overflow-x-hidden">
                 <div id="didYouMean" style="display: none;border-bottom: 1px white solid;">No matches found, displaying closest result:</div>
-                <div id="spellOptions">
+                <div id="itemOptions">
 
                 </div>
               </div>
@@ -113,12 +119,12 @@
         </div>
       </div>
 
-      <!-- Spell display -->
+      <!-- Inner display -->
       <div class="col-12 col-lg-4 h-100">
         <div class="card shadow-sm h-100 text-dark overflow-auto bg-dark">
           <div class="card-body">
-            <div id="spellOutput">
-              <div class="spell-display">
+            <div id="displayOutput">
+              <div class="item-display">
 
               </div>
             </div>
@@ -148,8 +154,10 @@
     </div>
   </div>
   <script src="/bootstrap.js"></script>
-  <script src="data.js"></script>
+  <script src="data/spells.js"></script>
   <script src="view/displaySpell.js"></script>
+  <script src="datatypes/spell.js"></script>
+  <script src="datatype.js"></script>
   <script src="script.js"></script>
   <script src="filters.js"></script>
   <script src="spellList.js"></script>

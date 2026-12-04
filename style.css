@@ -12,6 +12,27 @@
 body {
     background-color: #111111;
 }
+#loading {
+  position: fixed;
+  z-index: 1000;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  transition: opacity 0.2s ease-out;
+  left: 0;
+  top: 0;
+  background-color: #111111;
+}
+#loading.loaded {
+  pointer-events:none;
+  opacity: 0;
+}
+#loading .spinnerContainer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
 .col-lg-8 {
     font-size: 90%;
     font-family: "ScalySans";
@@ -19,7 +40,7 @@ body {
 /* .card-body {
     background-color: #131313;
 } */
-.card #spellOutput{
+.card #displayOutput{
     filter: invert() hue-rotate(180deg);
     .tableBody tr:nth-child(odd) {
         background-color: #d6d6d6;
@@ -28,7 +49,7 @@ body {
         background-color: #e9e9e9;
     }
 }
-.spell-item {
+.item {
     cursor: pointer;
     &:hover {
         filter: brightness(1.5);
@@ -43,7 +64,7 @@ body {
     &:has(input[type=checkbox]:not(:checked)) {
         cursor: default;
         background-color: #000000 !important;
-        &.selected-spell-item {
+        &.selected-item {
             background-color: #000046 !important;
         }
         .row {
@@ -61,7 +82,7 @@ body {
     }
 }
 
-#spellListHeaders {
+#listHeaders {
     /* position: absolute;
     top:0; */
     width: 100%;
@@ -79,7 +100,7 @@ body {
         }
     }
 }
-#spellOptions {
+#itemOptions {
     min-height: 0;
     flex: 1;
 }
@@ -192,7 +213,7 @@ input[type=checkbox]:disabled {
     filter: sepia(2) brightness(70%) saturate(300%) hue-rotate(180deg);
     cursor: default;
 }
-.selected-spell-item {
+.selected-item {
     background-color: darkblue !important;
 }
 .popout-button {

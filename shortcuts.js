@@ -12,7 +12,7 @@ window.addEventListener("keydown",function (e) {
     }
 })
 function navigatePrevious() {
-    const el = document.querySelector(".selected-spell-item");
+    const el = document.querySelector(".selected-item");
     let prev = el?.previousElementSibling;
     while (prev && prev.style.display == "none") {
         prev = prev.previousElementSibling;
@@ -23,7 +23,7 @@ function navigatePrevious() {
     }
 }
 function navigateNext() {
-    const el = document.querySelector(".selected-spell-item");
+    const el = document.querySelector(".selected-item");
     let next = el?.nextElementSibling;
     while (next && next.style.display == "none") {
         next = next.nextElementSibling;
@@ -34,7 +34,7 @@ function navigateNext() {
     }
 }
 function navigateFirst() {
-    let el = document.querySelector(".selected-spell-item")?.parentElement?.firstElementChild;
+    let el = document.querySelector(".selected-item")?.parentElement?.firstElementChild;
     while (el && el.style.display == "none") {
         el = el.nextElementSibling;
     }
@@ -44,7 +44,7 @@ function navigateFirst() {
     }
 }
 function navigateLast() {
-    let el = document.querySelector(".selected-spell-item")?.parentElement?.lastElementChild;
+    let el = document.querySelector(".selected-item")?.parentElement?.lastElementChild;
     while (el && el.style.display == "none") {
         el = el.previousElementSibling;
     }

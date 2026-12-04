@@ -2,7 +2,7 @@ let listMode = "View List";
 function selectAllCheckbox(val) {
     if (listMode == "Edit List") {
         if (confirm(`Are you sure you want to ${val ? "add" : "remove"} all of these ${val ? "to" : "from"} the current spell list?`)) {
-            for (const spell of filterSpells(returnVal=true)) {
+            for (const spell of applyFilters(returnVal=true)) {
                 const spellName = getNameForSpell(spell,concise=false);
                 setSpellInList(spellName,val,save=false);
                 document.getElementById("checkbox-"+spellName).checked = val;
@@ -11,7 +11,7 @@ function selectAllCheckbox(val) {
         }
     } else if (listMode == "Edit Always Prepared") {
         if (confirm(`Are you sure you want to set all of these spells to ${val ? "always prepared" : "not always prepared"}?`)) {
-            for (const spell of filterSpells(returnVal=true)) {
+            for (const spell of applyFilters(returnVal=true)) {
                 const spellName = getNameForSpell(spell,concise=false);
                 setSpellInList(spellName,val,save=false);
                 document.getElementById("checkbox-"+spellName).checked = val;
@@ -21,7 +21,7 @@ function selectAllCheckbox(val) {
     } else {
         if (confirm(`Are you sure you want to ${val ? "prepare" : "unprepare"} all of these spells?`)) {
             const alwaysPrepared = selectedSpellList ? new Set(spellLists[selectedSpellList].alwaysPrepared) : new Set();
-            for (const spell of filterSpells(returnVal=true)) {
+            for (const spell of applyFilters(returnVal=true)) {
                 const spellName = getNameForSpell(spell,concise=false);
                 if (!val && alwaysPrepared.has(spellName)) continue;
                 setSpellInList(spellName,val,save=false);
@@ -34,7 +34,7 @@ function selectAllCheckbox(val) {
 function reevaluateSelectAllChecked() {
     let anyChecked = false;
     let anyUnchecked = false;
-    for (const el of document.querySelectorAll("#spellOptions .list-group-item input[type=checkbox]")) {
+    for (const el of document.querySelectorAll("#itemOptions .list-group-item input[type=checkbox]")) {
         if (el.closest(".list-group-item").style.display == "none") continue;
         if (el.checked) anyChecked = true;
         else anyUnchecked = true;
@@ -123,7 +123,7 @@ function setViewMode(val) {
         }
     } else {
         listMode = val;
-        loadSpells(formatFilters(selectedFilters));
+        loadItems(formatFilters(selectedFilters));
     }
 }
 function selectSpellList(newListName) {
