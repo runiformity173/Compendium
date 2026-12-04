@@ -1,11 +1,13 @@
 const spellLists = {};
 const loadedSpellLists = {};
 let selectedSpellList;
+let allSelectedFilters;
 
 function saveKey(key) {
+    allSelectedFilters[DATATYPE.name] = selectedFilters;
     const res = { // update whenever I add something else to save
         spellLists,
-        selectedFilters,
+        selectedFilters: allSelectedFilters,
         sortData: {sortingMode, sortingReversed},
     }[key] || {};
     localStorage.setItem("spellList-"+key, JSON.stringify(res));
@@ -16,10 +18,10 @@ function loadKey(key) {
 }
 
 function loadAllKeys() {
-    const loadedFilters = loadKey("selectedFilters");
-    if (loadedFilters) {
-        for (const key in loadedFilters) {
-            selectedFilters[key] = loadedFilters[key];
+    allSelectedFilters = loadKey("selectedFilters") || {};
+    if (allSelectedFilters[DATATYPE.name]) {
+        for (const key in allSelectedFilters[DATATYPE.name]) {
+            selectedFilters[key] = allSelectedFilters[DATATYPE.name][key];
         }
     }
     if (DATATYPE == DATATYPES.SPELL) {
