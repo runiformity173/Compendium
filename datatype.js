@@ -1,7 +1,8 @@
 const DATATYPES = {
     SPELL: spellDataType,
+    FEAT: featDataType,
 }
 let DATATYPE = DATATYPES.SPELL;
 function setDatatype() {
-    // if ((location.href.split("?")[1] || "").split("#")[0] == "default") DATATYPE = DATATYPES.DEFAULT;
+    if ((location.href.split("?")[1] || "").split("#")[0] == "feat") DATATYPE = DATATYPES.FEAT;
 }

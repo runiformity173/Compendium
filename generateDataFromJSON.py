@@ -32,6 +32,11 @@ for spell in spells:
 
 final += "const spells = " + json.dumps(spells) + ";\n"
 
+with open("data/feats.json","r") as fl:
+    feats = json.load(fl)["feat"]
+with open("data/feats.js","w") as fl:
+    fl.write("const feats = " + json.dumps(feats) + ";")
+
 sourceDict = {}
 with open("data/books.json","r") as fl:
     books = json.load(fl)["book"]
