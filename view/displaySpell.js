@@ -267,8 +267,3 @@ function getSpellHTML(spell) {
     ${body}
     `);
 }
-function loadSpellHTML() {
-    const spellName = decodeURIComponent(location.hash.slice(1)).replaceAll(" ","-");
-    const spell = getSpellByName(spellName);
-    document.querySelector("#main .item-display").innerHTML = getSpellHTML(spell);
-}

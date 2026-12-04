@@ -26,9 +26,17 @@
   </div>
   <script src="../data/spells.js"></script>
   <script src="displaySpell.js"></script>
+  <script src="../datatypes/spell.js"></script>
+  <script src="../datatype.js"></script>
   <script>
-    loadSpellHTML();
-    window.addEventListener("hashchange",loadSpellHTML);
+    setDatatype();
+    function loadHTML() {
+      const itemName = decodeURIComponent(location.hash.slice(1)).replaceAll(" ","-");
+      const item = DATATYPE.getByName(itemName);
+      document.querySelector("#main .item-display").innerHTML = DATATYPE.getHTML(item);
+    }
+    loadHTML();
+    window.addEventListener("hashchange",loadHTML);
   </script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 const DATATYPES = {
     SPELL: spellDataType,
     DEFAULT: {
+        name: "default",
         pluralName: "nums",
         allItems: [1,2,3],
         compare: (a,b) => (a-b),
@@ -33,3 +34,6 @@ const DATATYPES = {
     },
 }
 let DATATYPE = DATATYPES.SPELL;
+function setDatatype() {
+    if ((location.href.split("?")[1] || "").split("#")[0] == "default") DATATYPE = DATATYPES.DEFAULT;
+}

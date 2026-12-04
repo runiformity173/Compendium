@@ -72,7 +72,7 @@ function loadItems(filters) {
             `;
             popoutButton.addEventListener("click",function (e) {
                 let newUrl = window.location.href;
-                window.open("view/#"+newUrl.split("#")[1], "_blank");
+                window.open("view/?"+DATATYPE.name+"#"+newUrl.split("#")[1], "_blank");
             });
             document.querySelector("#displayOutput .item-display").appendChild(popoutButton);
             document.querySelector(".selected-item")?.classList?.remove?.("selected-item");
@@ -153,7 +153,7 @@ function applyFilters(returnVal=false) {
     return result;
 }
 function load() {
-    if ((location.href.split("?")[1] || "").split("#")[0] == "default") DATATYPE = DATATYPES.DEFAULT;
+    setDatatype();
     if (DATATYPE == DATATYPES.SPELL) {
         const searchDiv = document.querySelector("div:has(> div > #viewModeSelector) .col-sm-12");
         searchDiv.classList.remove("col-sm-12");

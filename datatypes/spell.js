@@ -6,6 +6,7 @@ function getNameForSpell(spell,concise=true) {
     return withoutSource + "--" + spell.source;
 }
 const spellDataType = {
+    name: "spell",
     pluralName: "spells",
     allItems: spells,
     compare: (a,b) => {
