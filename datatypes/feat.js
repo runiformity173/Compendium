@@ -72,7 +72,7 @@ const featDataType = {
     getFirstColumn: (feat) => feat.name,
     getSecondColumn: (feat) => feat.category,
     getThirdColumn: (feat) => "unfinished",
-    getFourthColumn: (feat) => spell.source,
+    getFourthColumn: (feat) => feat.source,
     matchesSearch: (feat, search) => {
         const processedSearch = search.toLowerCase();
         if (feat.name.toLowerCase().includes(processedSearch)) return true;
