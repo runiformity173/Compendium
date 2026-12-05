@@ -251,7 +251,7 @@ function getSpellHTML(spell) {
     const levelAndSchool = spell.level == 0 ? school + " Cantrip" : `Level ${spell.level} ${school}`;
     spell.classes.sort();
     return parseStrings(`
-    <div class="item-source" title="${sourceDict[spell.source]}"><h3>${spell.source}</h3></div>
+    <div class="item-source" title="${DATATYPE.sourceDict[spell.source]}"><h3>${spell.source}</h3></div>
     <h3>${spell.name}</h3>
     <p><em>${levelAndSchool} (${spell.classes.map(capitalize).join(", ")})</em></p>
     <dl>

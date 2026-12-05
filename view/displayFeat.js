@@ -5,7 +5,7 @@ function getFeatHTML(feat) {
         body += entry?.type == "table" ? parsedEntry : `<p>${parsedEntry}</p>`;
     }
     return parseStrings(`
-    <div class="item-source" title="${sourceDict[feat.source]}"><h3>${feat.source}</h3></div>
+    <div class="item-source" title="${DATATYPE.sourceDict[feat.source]}"><h3>${feat.source}</h3></div>
     <h3>${feat.name}</h3>
     <p><em>${"unfinished"} (${"unfinished"})</em></p>
     <span></span>

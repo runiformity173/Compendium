@@ -1,5 +1,6 @@
 import json
 final = ""
+affiliates = {"WoW"}
 
 with open("data/books.json","r") as fl:
     books = json.load(fl)["book"]
@@ -12,7 +13,7 @@ for key in index:
         spells.extend(json.load(fl)["spell"])
 
 foundSources = {}
-
+spells = [i for i in spells if i["source"] not in affiliates]
 with open("data/spells/sources.json","r") as fl:
     spellClasses = json.load(fl)
 for spell in spells:
@@ -37,6 +38,7 @@ final += "const spells = " + json.dumps(spells) + ";\n"
 
 with open("data/feats.json","r") as fl:
     feats = json.load(fl)["feat"]
+feats = [i for i in feats if i["source"] not in affiliates]
 foundFeatSources = {}
 for feat in feats:
     src = feat["source"]

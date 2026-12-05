@@ -88,7 +88,7 @@ const featDataType = {
     filterOptions: [
         {
             name: "Source",
-            options: Object.fromEntries(Object.keys(sourceDict).map(o=>[o,o]))
+            options: Object.fromEntries(Object.keys(featSources).map(o=>[o,o]))
         },
         {
             name: "Misc",
@@ -149,4 +149,5 @@ const featDataType = {
     ],
     ANDFilters: new Set(["Misc"]),
     firstAdvancedFilter: "Effects",
+    sourceDict: featSources,
 }

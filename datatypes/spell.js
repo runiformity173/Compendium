@@ -81,7 +81,7 @@ const spellDataType = {
     filterOptions: [
         {
             name: "Source",
-            options: Object.fromEntries(Object.keys(sourceDict).map(o=>[o,o]))
+            options: Object.fromEntries(Object.keys(sourceSpellDict).map(o=>[o,o]))
         },
         {
             name: "Level",
@@ -269,4 +269,5 @@ const spellDataType = {
     ],
     ANDFilters: new Set(["Misc"]),
     firstAdvancedFilter: "Casting Time",
+    sourceDict: sourceSpellDict,
 }
