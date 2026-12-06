@@ -270,4 +270,6 @@ const spellDataType = {
     ANDFilters: new Set(["Misc"]),
     firstAdvancedFilter: "Casting Time",
     sourceDict: sourceSpellDict,
+    secondColumnName: "Level",
+    thirdColumnName: "School",
 }

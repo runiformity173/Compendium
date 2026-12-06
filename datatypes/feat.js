@@ -70,7 +70,7 @@ const featDataType = {
         return matches;
     },
     getFirstColumn: (feat) => feat.name,
-    getSecondColumn: (feat) => feat.category || "\u2013",
+    getSecondColumn: (feat) => "unfinished",
     getThirdColumn: (feat) => "unfinished",
     getFourthColumn: (feat) => feat.source,
     matchesSearch: (feat, search) => {
@@ -150,4 +150,6 @@ const featDataType = {
     ANDFilters: new Set(["Misc"]),
     firstAdvancedFilter: "Effects",
     sourceDict: featSources,
+    secondColumnName: "Ability",
+    thirdColumnName: "Prerequisite",
 }
