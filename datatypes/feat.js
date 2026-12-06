@@ -36,7 +36,9 @@ const featDataType = {
     allItems: feats,
     compare: (a,b) => {
         if (sortingMode == 1) {
-            if (a.category != b.category) return (a.category || "").localeCompare(b.category || "");
+            const aChoices = a.ability ? a.ability[0].choose ? a.ability[0].choose.from.length : 1 : 0;
+            const bChoices = b.ability ? b.ability[0].choose ? b.ability[0].choose.from.length : 1 : 0;
+            if (aChoices != bChoices) return bChoices - aChoices;
         } else if (sortingMode == 0) {
             if (a.name != b.name) return a.name.localeCompare(b.name);
         } else if (sortingMode == 2) {
@@ -70,7 +72,7 @@ const featDataType = {
         return matches;
     },
     getFirstColumn: (feat) => feat.name,
-    getSecondColumn: (feat) => "unfinished",
+    getSecondColumn: (feat) => parseAbilityShort(feat.ability),
     getThirdColumn: (feat) => "unfinished",
     getFourthColumn: (feat) => feat.source,
     matchesSearch: (feat, search) => {
