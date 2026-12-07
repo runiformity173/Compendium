@@ -72,6 +72,8 @@ const featDataType = {
         } else if (filter.field == "ability") {
             matches = parseAbilityShort(feat.ability).includes("Any") ||
                         parseAbilityShort(feat.ability).includes(capitalize(filter.value));
+        } else if (filter.field == "category") {
+            matches = feat.category == filter.value || !feat.category && filter.value == "none" || filter.value == "FS" && feat.category?.includes?.("FS");
         } else {
             matches = feat[filter.field] == filter.value || 
             Array.isArray(feat[filter.field]) && feat[filter.field].includes(filter.value);
@@ -92,6 +94,7 @@ const featDataType = {
         "Source":"source",
         "Misc":"special",
         "Ability":"ability",
+        "Category":"category",
     },
     filterOptions: [
         {
@@ -107,6 +110,18 @@ const featDataType = {
                 "int":"Intelligence",
                 "wis":"Wisdom",
                 "cha":"Charisma",
+            }
+        },
+        {
+            name: "Category",
+            options: {
+                "D":"Dragonmark",
+                "DG":"Dark Gift",
+                "EB":"Epic Boon",
+                "FS":"Fighting Style",
+                "G":"General",
+                "O":"Origin",
+                "none":"Other",
             }
         },
         {
