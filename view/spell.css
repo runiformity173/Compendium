@@ -92,6 +92,7 @@ html, body {
   }
 }
 .item-display .hanging-indent {
-  margin-left: 2em;
-  text-indent: -2em;
+  margin-top: 0.5em;
+  margin-left: 1em;
+  text-indent: -1em;
 }

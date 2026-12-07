@@ -216,12 +216,12 @@ function parseDuration(durations) {
     }
     return listFormat(results, "or");
 }
-function parseEntry(entry) {
+function parseEntry(entry,avoidTitle=false) {
     if (typeof entry === "string") {
         return entry;
     }
     let final = "";
-    if (entry?.name && entry?.type != "inset") {
+    if (entry?.name && entry?.type != "inset" && !avoidTitle) {
         final += `<strong><em>${entry.name}.</em></strong> `;
     }
     if (entry?.type == "entries" || entry?.type == "item") {
@@ -233,7 +233,7 @@ function parseEntry(entry) {
         if (entry?.style == "list-hang-notitle") {
             for (const item of entry.items) {
                 if (!item.name) console.error(entry,"doesn't have a name");
-                final += `<div class="hanging-indent">${item.name}. ${parseEntry(item)}</div>`;
+                final += `<p class="hanging-indent">${item.name}. ${parseEntry(item,true)}</p>`;
             }
         } else {
             final += "<ul>";
