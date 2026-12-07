@@ -83,3 +83,11 @@ html, body {
   right:20px;
   top:20px;
 }
+.item-display .inset-block {
+  /* border: 2px #58180D solid; */
+  box-shadow: 0 0 3px 2px var(--bs-dark);
+  .inset-block-title {
+    font-family: "MrEaves";
+    font-size: 120%;
+  }
+}

@@ -221,7 +221,7 @@ function parseEntry(entry) {
         return entry;
     }
     let final = "";
-    if (entry?.name) {
+    if (entry?.name && !entry?.type == "inset") {
         final += `<strong><em>${entry.name}.</em></strong> `;
     }
     if (entry?.type == "entries" || entry?.type == "item") {
@@ -238,6 +238,14 @@ function parseEntry(entry) {
     }
     if (entry?.type == "table") {
         return loadTable(entry);
+    }
+    if (entry?.type == "inset") {
+        final += "<div class='inset-block'>"
+        final += `<strong class='inset-block-title'>${entry.name}</strong><br>`;
+        for (const subEntry of entry.entries) {
+            final += parseEntry(subEntry);
+        }
+        final += "</div";
     }
     return final;
 }
