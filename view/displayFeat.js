@@ -21,7 +21,17 @@ const shortenedClassNames = {
     "Sorcerer":"Sorc.",
     "Warlock":"Warl.",
     "Wizard":"Wizr.",
-}
+};
+const featCategories = {
+    "G":"General Feat",
+    "O":"Origin Feat",
+    "FS:R":"Fighting Style Replacement (Ranger)",
+    "DG":"Dark Gift Feat",
+    "EB":"Epic Boon Feat",
+    "FS":"Fighting Style Feat",
+    "FS:P": "Fighting Style Replacement (Paladin)",
+    "D":"Dragonmark Feat",
+};
 function parsePrereqs(prereqs, fullVersion=false) {
     const shortFull = +fullVersion;
     if (!prereqs || !prereqs.length) return ["\u2013",""][shortFull];
@@ -36,14 +46,24 @@ function parsePrereqs(prereqs, fullVersion=false) {
         if (prereq.other =="No other dragonmark") {
             out.push(["Only Dragonmark","Can't Have Another Dragonmark Feat"][shortFull]);
         } 
-        if (prereq.feature?.length == 1 && prereq.feature[0] == "Fighting Style") {
-            out.push(["Fighting Style","Fighting Style Feature"][shortFull]);
+        if (prereq.feature) {
+            const featureArr = [];
+            for (const i of prereq.feature) {
+                featureArr.push(i);
+            }
+            const featureStr = [featureArr.join("/"),listFormat(featureArr,"or")][shortFull];
+            out.push([featureStr,featureStr+(featureArr.length>1?" Features":" Feature")][shortFull]);
+        }
+        if ((prereq.exclusiveFeatCategory || [])[0] == "D") {
+            out.push(["Only Dragonmark","Can't Have Another Dragonmark Feat"][shortFull]);
         }
         if (prereq.level) {
             if (prereq.level.level) {
                 out.push([shortenedClassNames[prereq.level.class.name],prereq.level.class.name][shortFull]);
             }
-            else out.push(["Lvl "+prereq.level,"Level "+prereq.level+"+"][shortFull]);
+            else 
+                for (let i = 0; i < 2; i++)
+                    out.push(["Lvl "+prereq.level,"Level "+prereq.level+"+"][shortFull]);
         } 
         if (prereq.spellcasting) {
             out.push(["Spellcasting", "The ability to cast at least one spell"][shortFull]);
@@ -53,6 +73,9 @@ function parsePrereqs(prereqs, fullVersion=false) {
         }
         if (prereq.spellcastingFeature) {
             out.push(["Spellcasting", "Spellcasting Feature"][shortFull]);
+        }
+        if (prereq.feat) {
+            out.push(capitalize(prereq.feat[0].split("|")[0]));
         }
         if (prereq.ability) {
             const abilityArr = [];
@@ -83,6 +106,8 @@ function parsePrereqs(prereqs, fullVersion=false) {
                 out.push(["L. Armor Trai.","Light Armor Training"][shortFull]);
             if (prereq.proficiency[0].armor == "heavy")
                 out.push(["H. Armor Trai.","Heavy Armor Training"][shortFull]);
+            if (prereq.proficiency[0].armor == "shield")
+                out.push(["Shield Trai.","Shield Training"][shortFull]);
         }
         if (prereq.background) {
             out.push(prereq.background[0].name + (fullVersion?" Background":""));
@@ -95,12 +120,15 @@ function parsePrereqs(prereqs, fullVersion=false) {
     const andConditions = [...new Set(out.filter(o=>outCounts[o]>1))];
     const orConditions = out.filter(o=>outCounts[o]==1);
     if (fullVersion) {
-        if (andConditions) outString += listFormat(andConditions) + "; ";
-        outString += listFormat(orConditions,"or");
+        outString += (andConditions.length+orConditions.length > 1) ? "Prerequisites: " : "Prerequisite: ";
+        if (andConditions.length) outString += andConditions.join(", ");
+        if (andConditions.length && orConditions.length) outString += "; ";
+        if (orConditions.length) outString += listFormat(orConditions,"or");
     } else {
         if (orConditions.length > 0) andConditions.push(orConditions.join("/"));
         outString = andConditions.join(", ");
     }
+    if ((prereqs[0].feat || [])[0] == 'spellfire spark|frhof') console.log(out);
     return outString;
 }
 function getFeatHTML(feat) {
@@ -109,10 +137,16 @@ function getFeatHTML(feat) {
         const parsedEntry = parseEntry(entry);
         body += entry?.type == "table" ? parsedEntry : `<p>${parsedEntry}</p>`;
     }
+    const categoryString = feat.category?featCategories[feat.category]:"";
+    const prereqString = parsePrereqs(feat.prerequisite,true);
+    let headerString = categoryString ? categoryString:prereqString;
+    if (categoryString && prereqString) {
+        headerString += " (" + prereqString + ")"
+    }
     return parseStrings(`
     <div class="item-source" title="${DATATYPE.sourceDict[feat.source]}"><h3>${feat.source}</h3></div>
     <h3>${feat.name}</h3>
-    <p><em>${"unfinished"} (${"unfinished"})</em></p>
+    ${headerString ? "<p><em>"+headerString+"</em></p>":""}
     <span></span>
     ${body}
     `);
