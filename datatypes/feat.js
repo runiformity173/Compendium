@@ -69,6 +69,9 @@ const featDataType = {
             if (filter.value == "weaponProf") matches = !!feat.weaponProficiencies?.length;
             if (filter.value == "speed") matches = !!feat.traitTags?.includes?.("Speed");
             if (filter.value == "spellcasting") matches = !!feat.additionalSpells?.length;
+        } else if (filter.field == "ability") {
+            matches = parseAbilityShort(feat.ability).includes("Any") ||
+                        parseAbilityShort(feat.ability).includes(capitalize(filter.value));
         } else {
             matches = feat[filter.field] == filter.value || 
             Array.isArray(feat[filter.field]) && feat[filter.field].includes(filter.value);
@@ -88,13 +91,23 @@ const featDataType = {
     fieldMap: {
         "Source":"source",
         "Misc":"special",
-        "Effects":"miscTags",
-        "Damage":"damageInflict",
+        "Ability":"ability",
     },
     filterOptions: [
         {
             name: "Source",
             options: Object.fromEntries(Object.keys(featSources).map(o=>[o,o]))
+        },
+        {
+            name: "Ability",
+            options: {
+                "str":"Strength",
+                "dex":"Dexterity",
+                "con":"Constitution",
+                "int":"Intelligence",
+                "wis":"Wisdom",
+                "cha":"Charisma",
+            }
         },
         {
             name: "Misc",
@@ -112,52 +125,8 @@ const featDataType = {
                 "weaponProf": "Weapon Proficiency",
             }
         },
-        {
-            name: "Effects",
-            options: {
-                "AAD": "Additional Attack Damage",
-                "OBJ": "Affects Objects",
-                "LGT": "Creates Light",
-                "LGTS": "Creates Sunlight",
-                "DFT": "Difficult Terrain",
-                "FMV": "Forced Movement",
-                "ADV": "Grants Advantage",
-                "THP": "Grants Temporary Hit Points",
-                "HL": "Healing",
-                "MAC": "Modifies AC",
-                "OBS": "Obscures Vision",
-                "PRM": "Permanent Effects",
-                "PIR": "Permanent If Repeated",
-                "PS": "Plane Shifting",
-                "SGT": "Requires Sight",
-                "RO": "Rollable Effects",
-                "SCL": "Scaling Effects",
-                "SCT": "Scaling Targets",
-                "SMN": "Summons Creature",
-                "TP": "Teleportation",
-                "UBA": "Uses Bonus Action",
-            }
-        },
-        {
-            name: "Damage",
-            options: {
-                "acid": "Acid",
-                "bludgeoning": "Bludgeoning",
-                "cold": "Cold",
-                "fire": "Fire",
-                "force": "Force",
-                "lightning": "Lightning",
-                "necrotic": "Necrotic",
-                "piercing": "Piercing",
-                "poison": "Poison",
-                "psychic": "Psychic",
-                "radiant": "Radiant",
-                "slashing": "Slashing",
-                "thunder": "Thunder",
-            }
-        },
     ],
-    ANDFilters: new Set(["Misc"]),
+    ANDFilters: new Set([]),
     firstAdvancedFilter: "Effects",
     sourceDict: featSources,
     secondColumnName: "Ability",
