@@ -58,13 +58,17 @@ const featDataType = {
         let matches;
         if (filter.field == "special") {
             matches = false;
-            // if (filter.value == "C") matches = feat.duration.map(o=>o.concentration).some(o=>o);
-            // if (filter.value == "R") matches = !!feat.meta?.ritual;
-            // if (filter.value == "V") matches = !!feat.components?.v;
-            // if (filter.value == "S") matches = !!feat.components?.s;
-            // if (filter.value == "M") matches = !!feat.components?.m;
-            // if (filter.value == "MC") matches = !!feat.components?.m?.cost;
-            // if (filter.value == "CM") matches = !!feat.components?.m?.consume;
+            if (filter.value == "repeatable") matches = !!feat.repeatable;
+            if (filter.value == "armorProf") matches = !!feat.armorProficiencies?.length;
+            if (filter.value == "conditionImmune") matches = !!feat.conditionImmune?.length;
+            if (filter.value == "damageImmune") matches = !!feat.immune?.length;
+            if (filter.value == "damageResist") matches = !!feat.resist?.length;
+            if (filter.value == "languageProf") matches = !!feat.languageProficiencies?.length || !!feat.skillToolLanguageProficiencies?.length;
+            if (filter.value == "toolProf") matches = !!feat.toolProficiencies?.length || !!feat.skillToolLanguageProficiencies?.length;
+            if (filter.value == "skillProf") matches = !!feat.skillProficiencies?.length || !!feat.skillToolLanguageProficiencies?.length;
+            if (filter.value == "weaponProf") matches = !!feat.weaponProficiencies?.length;
+            if (filter.value == "speed") matches = !!feat.traitTags?.includes?.("Speed");
+            if (filter.value == "spellcasting") matches = !!feat.additionalSpells?.length;
         } else {
             matches = feat[filter.field] == filter.value || 
             Array.isArray(feat[filter.field]) && feat[filter.field].includes(filter.value);
@@ -95,13 +99,17 @@ const featDataType = {
         {
             name: "Misc",
             options: {
-                "C": "Concentration",
-                "R": "Ritual",
-                "V": "Verbal",
-                "S": "Somatic",
-                "M": "Material",
-                "MC": "Material with Cost",
-                "CM": "Consumed Material",
+                "armorProf": "Armor Training",
+                "conditionImmune": "Condition Immunity",
+                "damageImmune": "Damage Immunity",
+                "damageResist": "Damage Resistance",
+                "languageProf": "Language Proficiency",
+                "repeatable": "Repeatable",
+                "skillProf": "Skill Proficiency",
+                "speed": "Speed",
+                "spellcasting": "Spellcasting",
+                "toolProf": "Tool Proficiency",
+                "weaponProf": "Weapon Proficiency",
             }
         },
         {
