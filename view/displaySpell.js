@@ -221,7 +221,7 @@ function parseEntry(entry) {
         return entry;
     }
     let final = "";
-    if (entry?.name && !entry?.type == "inset") {
+    if (entry?.name && entry?.type != "inset") {
         final += `<strong><em>${entry.name}.</em></strong> `;
     }
     if (entry?.type == "entries" || entry?.type == "item") {
