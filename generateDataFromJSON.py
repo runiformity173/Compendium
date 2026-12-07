@@ -4,6 +4,8 @@ affiliates = {"WoW"}
 
 with open("data/books.json","r") as fl:
     books = json.load(fl)["book"]
+with open("data/adventures.json","r") as fl:
+    books.extend(json.load(fl)["adventure"])
 
 with open("data/spells/index.json","r") as fl:
     index = json.load(fl)
@@ -59,9 +61,6 @@ sourceDict = {}
 for book in books:
     if book["source"] not in foundSources: continue
     sourceDict[book["source"]] = book["name"]
-sourceDict["IDRotF"] = "Icewind Dale: Rime of the Frostmaiden"
-sourceDict["LLK"] = "Lost Laboratory of Kwalish"
-sourceDict["AitFR-AVT"] = "Adventures in the Forgotten Realms: A Verdant Tomb"
 
 sourceDict = dict(sorted(sourceDict.items(),key=lambda x:(-foundSources[x[0]],x[0])))
 
