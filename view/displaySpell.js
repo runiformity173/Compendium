@@ -230,11 +230,18 @@ function parseEntry(entry) {
         }
     }
     if (entry?.type == "list") {
-        final += "<ul>"
-        for (const item of entry.items) {
-            final += `<li>${parseEntry(item)}</li>`;
-        }
-        final += "</ul>"
+        if (entry?.style == "list-hang-notitle") {
+            for (const item of entry.items) {
+                if (!item.name) console.error(entry,"doesn't have a name");
+                final += `<div class="hanging-indent">${item.name}. ${parseEntry(item)}</div>`;
+            }
+        } else {
+            final += "<ul>";
+            for (const item of entry.items) {
+                final += `<li>${parseEntry(item)}</li>`;
+            }
+            final += "</ul>";
+    }
     }
     if (entry?.type == "table") {
         return loadTable(entry);

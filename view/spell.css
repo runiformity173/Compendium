@@ -91,3 +91,7 @@ html, body {
     font-size: 120%;
   }
 }
+.item-display .hanging-indent {
+  margin-left: 2em;
+  text-indent: -2em;
+}
