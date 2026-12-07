@@ -32,6 +32,14 @@ const featCategories = {
     "FS:P": "Fighting Style Replacement (Paladin)",
     "D":"Dragonmark Feat",
 };
+const fullStatName = {
+    "str":"Strength",
+    "dex":"Dexterity",
+    "con":"Constitution",
+    "int":"Intelligence",
+    "wis":"Wisdom",
+    "cha":"Charisma",
+};
 function parsePrereqs(prereqs, fullVersion=false) {
     const shortFull = +fullVersion;
     if (!prereqs || !prereqs.length) return ["\u2013",""][shortFull];
@@ -129,9 +137,46 @@ function parsePrereqs(prereqs, fullVersion=false) {
     }
     return outString;
 }
+function addAbilityScoreImprovement(entries, ability) {
+    if (!ability?.length) return;
+    let asiString;
+    if (ability.length > 1) {
+        asiString = "Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can't increase an ability score above 20.";
+    } else {
+        let abilityOptions = ability[0].choose?.from?.map?.(o=>fullStatName[o]);
+        if (!abilityOptions) abilityOptions = [fullStatName[Object.keys(ability[0])[0]]];
+        asiString = `Increase your ${listFormat(abilityOptions,"or")} by 1, to a maximum of ${ability[0].max||20}.`;
+        if (abilityOptions.length == 6) asiString = `Increase one ability score of your choice by 1, to a maximum of ${ability[0].max||20}.`;
+    }
+    if (ability[0].choose?.entry) asiString = ability[0].choose.entry;
+    if (entries.length > 1) {
+        if (entries[1].type == "list") {
+            if (entries[1].items[0].name) {
+                entries[1].items.unshift({
+                    type: "item",
+                    name: "Ability Score Improvement",
+                    entries: [asiString],
+                });
+            }
+            else {
+                entries[1].items.unshift(asiString);
+            }
+        } else if (entries[1].type == "entries") {
+            entries.splice(1,0,{
+                type: "entries",
+                name: "Ability Score Improvement",
+                entries: [asiString],
+            })
+        }
+    } else {
+        console.error("no place for ASI found in ",entries);
+    }
+}
 function getFeatHTML(feat) {
     let body = "";
-    for (const entry of feat.entries) {
+    const clonedEntries = structuredClone(feat.entries);
+    addAbilityScoreImprovement(clonedEntries,feat.ability);
+    for (const entry of clonedEntries) {
         const parsedEntry = parseEntry(entry);
         body += entry?.type == "table" ? parsedEntry : `<p>${parsedEntry}</p>`;
     }
