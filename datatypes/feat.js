@@ -73,7 +73,7 @@ const featDataType = {
     },
     getFirstColumn: (feat) => feat.name,
     getSecondColumn: (feat) => parseAbilityShort(feat.ability),
-    getThirdColumn: (feat) => "unfinished",
+    getThirdColumn: (feat) => parsePrereqs(feat.prerequisite),
     getFourthColumn: (feat) => feat.source,
     matchesSearch: (feat, search) => {
         const processedSearch = search.toLowerCase();
