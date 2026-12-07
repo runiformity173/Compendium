@@ -39,7 +39,6 @@ function parsePrereqs(prereqs, fullVersion=false) {
     if (prereqs.length == 1) prereqs = [prereqs[0],prereqs[0]];
     for (const prereq of prereqs) {
         let prevN = out.length;
-        if (Object.keys(prereq).length > 2) console.log(prereq);
         if (prereq.campaign) {
             out.push([prereq.campaign+"",prereq.campaign + " Campaign"][shortFull]);
         }
@@ -128,7 +127,6 @@ function parsePrereqs(prereqs, fullVersion=false) {
         if (orConditions.length > 0) andConditions.push(orConditions.join("/"));
         outString = andConditions.join(", ");
     }
-    if ((prereqs[0].feat || [])[0] == 'spellfire spark|frhof') console.log(out);
     return outString;
 }
 function getFeatHTML(feat) {
