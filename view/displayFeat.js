@@ -141,7 +141,7 @@ function addAbilityScoreImprovement(entries, ability) {
     if (!ability?.length) return;
     let asiString;
     if (ability.length > 1) {
-        asiString = "Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can't increase an ability score above 20.";
+        return;
     } else {
         let abilityOptions = ability[0].choose?.from?.map?.(o=>fullStatName[o]);
         if (!abilityOptions) abilityOptions = [fullStatName[Object.keys(ability[0])[0]]];

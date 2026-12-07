@@ -64,6 +64,8 @@ function parseStrings(str) {
                 final = (Number(final) >= 0 ? "+" : "") + final;
             } else if (match.includes("@chance ")) {
                 final = final + "%";
+            } else if (match.includes("@filter ")) {
+                final = final.split("|")[0];
             } else {
                 const splat = match.split("|");
                 if (splat.length == 3) {
