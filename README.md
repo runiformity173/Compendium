@@ -1,6 +1,4 @@
 ## TODO
-- Filters for feat data type
-
 - Monster data type
 
 - Print styling / spellbook export
