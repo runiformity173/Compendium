@@ -64,6 +64,8 @@ function parseStrings(str) {
                 final = (Number(final) >= 0 ? "+" : "") + final;
             } else if (match.includes("@chance ")) {
                 final = final + "%";
+            } else if (match.includes("@filter ")) {
+                final = final.split("|")[0];
             } else {
                 const splat = match.split("|");
                 if (splat.length == 3) {
@@ -158,7 +160,7 @@ function listFormat(elements, connector="and") {
     return elements.slice(0,-1).join(", ") + ", " + connector + " " + elements[elements.length-1];
 }
 function capitalize(string) {
-    return string.split(" ").map(o=>o[0].toUpperCase() + o.slice(1)).join(" ")
+    return string.split(/(?<=[\(\s])/).map(o=>o[0].toUpperCase() + o.slice(1)).join("").replaceAll("(S)","(s)");
 }
 function parseTime(times, ritual=false) {
     const results = [];
@@ -216,12 +218,12 @@ function parseDuration(durations) {
     }
     return listFormat(results, "or");
 }
-function parseEntry(entry) {
+function parseEntry(entry,avoidTitle=false) {
     if (typeof entry === "string") {
         return entry;
     }
     let final = "";
-    if (entry?.name) {
+    if (entry?.name && entry?.type != "inset" && !avoidTitle) {
         final += `<strong><em>${entry.name}.</em></strong> `;
     }
     if (entry?.type == "entries" || entry?.type == "item") {
@@ -230,14 +232,29 @@ function parseEntry(entry) {
         }
     }
     if (entry?.type == "list") {
-        final += "<ul>"
-        for (const item of entry.items) {
-            final += `<li>${parseEntry(item)}</li>`;
-        }
-        final += "</ul>"
+        if (entry?.style == "list-hang-notitle") {
+            for (const item of entry.items) {
+                if (!item.name) console.error(entry,"doesn't have a name");
+                final += `<p class="hanging-indent">${item.name}. ${parseEntry(item,true)}</p>`;
+            }
+        } else {
+            final += "<ul>";
+            for (const item of entry.items) {
+                final += `<li>${parseEntry(item)}</li>`;
+            }
+            final += "</ul>";
+    }
     }
     if (entry?.type == "table") {
         return loadTable(entry);
+    }
+    if (entry?.type == "inset") {
+        final += "<div class='inset-block'>"
+        final += `<strong class='inset-block-title'>${entry.name}</strong><br>`;
+        for (const subEntry of entry.entries) {
+            final += parseEntry(subEntry);
+        }
+        final += "</div";
     }
     return final;
 }
@@ -251,7 +268,7 @@ function getSpellHTML(spell) {
     const levelAndSchool = spell.level == 0 ? school + " Cantrip" : `Level ${spell.level} ${school}`;
     spell.classes.sort();
     return parseStrings(`
-    <div class="item-source" title="${sourceDict[spell.source]}"><h3>${spell.source}</h3></div>
+    <div class="item-source" title="${DATATYPE.sourceDict[spell.source]}"><h3>${spell.source}</h3></div>
     <h3>${spell.name}</h3>
     <p><em>${levelAndSchool} (${spell.classes.map(capitalize).join(", ")})</em></p>
     <dl>

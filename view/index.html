@@ -18,24 +18,25 @@
   </style>
 </head>
 
-<body>
+<body onload="setDatatype();loadHTML();">
   <div id="main">
     <div class="item-display">
       
     </div>
   </div>
   <script src="../data/spells.js"></script>
+  <script src="../data/feats.js"></script>
   <script src="displaySpell.js"></script>
-  <script src="../datatypes/spell.js"></script>
-  <script src="../datatype.js"></script>
-  <script>
-    setDatatype();
+  <script src="displayFeat.js"></script>
+  <script src="../datatypes/spell.js" defer></script>
+  <script src="../datatypes/feat.js" defer></script>
+  <script src="../datatype.js" defer></script>
+  <script defer>
     function loadHTML() {
       const itemName = decodeURIComponent(location.hash.slice(1)).replaceAll(" ","-");
       const item = DATATYPE.getByName(itemName);
       document.querySelector("#main .item-display").innerHTML = DATATYPE.getHTML(item);
     }
-    loadHTML();
     window.addEventListener("hashchange",loadHTML);
   </script>
 </body>

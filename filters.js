@@ -129,23 +129,25 @@ function loadFilters() {
         })
         document.getElementById("filtersContainer").appendChild(pill);
     }
-    const pill = document.createElement("span");
-    pill.classList = "badge rounded-pill text-bg-primary filter-pill cursor-pointer";
-    let label = "More...";
-    if (!filtersExpanded && !DATATYPE.filterOptions.map((o,i)=>(i > 4 && selectedFilters[o.name].length)).some(Boolean)) {
-        pill.classList.remove("text-bg-primary");
-        pill.classList.add("text-bg-secondary");
-        // label += "None";
-    } else {
-        // label += "...";
+    if (advancedBeginNode) {
+        const pill = document.createElement("span");
+        pill.classList = "badge rounded-pill text-bg-primary filter-pill cursor-pointer";
+        let label = "More...";
+        if (!filtersExpanded && !DATATYPE.filterOptions.map((o,i)=>(i > 4 && selectedFilters[o.name].length)).some(Boolean)) {
+            pill.classList.remove("text-bg-primary");
+            pill.classList.add("text-bg-secondary");
+            // label += "None";
+        } else {
+            // label += "...";
+        }
+        pill.innerHTML = label;
+        pill.addEventListener("click", function () {
+            filtersExpanded = !filtersExpanded;
+            loadFilters();
+        });
+        if (filtersExpanded)
+            document.getElementById("filtersContainer").insertBefore(pill,advancedBeginNode);
+        else
+            document.getElementById("filtersContainer").appendChild(pill);
     }
-    pill.innerHTML = label;
-    pill.addEventListener("click", function () {
-        filtersExpanded = !filtersExpanded;
-        loadFilters();
-    });
-    if (filtersExpanded)
-        document.getElementById("filtersContainer").insertBefore(pill,advancedBeginNode);
-    else
-        document.getElementById("filtersContainer").appendChild(pill);
 }
