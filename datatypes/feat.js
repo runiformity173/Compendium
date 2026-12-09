@@ -65,21 +65,32 @@ const featDataType = {
         if (filter.field == "special") {
             matches = false;
             if (filter.value == "repeatable") matches = !!feat.repeatable;
-            if (filter.value == "armorProf") matches = !!feat.armorProficiencies?.length;
-            if (filter.value == "conditionImmune") matches = !!feat.conditionImmune?.length;
-            if (filter.value == "damageImmune") matches = !!feat.immune?.length;
-            if (filter.value == "damageResist") matches = !!feat.resist?.length;
-            if (filter.value == "languageProf") matches = !!feat.languageProficiencies?.length || !!feat.skillToolLanguageProficiencies?.length;
-            if (filter.value == "toolProf") matches = !!feat.toolProficiencies?.length || !!feat.skillToolLanguageProficiencies?.length;
-            if (filter.value == "skillProf") matches = !!feat.skillProficiencies?.length || !!feat.skillToolLanguageProficiencies?.length;
-            if (filter.value == "weaponProf") matches = !!feat.weaponProficiencies?.length;
-            if (filter.value == "speed") matches = !!feat.traitTags?.includes?.("Speed");
-            if (filter.value == "spellcasting") matches = !!feat.additionalSpells?.length;
+            else if (filter.value == "armorProf") matches = !!feat.armorProficiencies?.length;
+            else if (filter.value == "conditionImmune") matches = !!feat.conditionImmune?.length;
+            else if (filter.value == "damageImmune") matches = !!feat.immune?.length;
+            else if (filter.value == "damageResist") matches = !!feat.resist?.length;
+            else if (filter.value == "languageProf") matches = !!feat.languageProficiencies?.length || !!feat.skillToolLanguageProficiencies?.length;
+            else if (filter.value == "toolProf") matches = !!feat.toolProficiencies?.length || !!feat.skillToolLanguageProficiencies?.length;
+            else if (filter.value == "skillProf") matches = !!feat.skillProficiencies?.length || !!feat.skillToolLanguageProficiencies?.length;
+            else if (filter.value == "weaponProf") matches = !!feat.weaponProficiencies?.length;
+            else if (filter.value == "speed") matches = !!feat.traitTags?.includes?.("Speed");
+            else if (filter.value == "spellcasting") matches = !!feat.additionalSpells?.length;
         } else if (filter.field == "ability") {
             matches = parseAbilityShort(feat.ability).includes("Any") ||
                         parseAbilityShort(feat.ability).includes(capitalize(filter.value));
         } else if (filter.field == "category") {
             matches = feat.category == filter.value || !feat.category && filter.value == "none" || filter.value == "FS" && feat.category?.includes?.("FS");
+        } else if (filter.field == "prereqs") {
+            matches = false
+            for (let i = 0; i < (feat.prerequisite?.length || 0) && !matches;i++) {
+                if (filter.value == "ability") matches = !!feat.prerequisite[i].ability;
+                else if (filter.value == "background") matches = !!feat.prerequisite[i].background;
+                else if (filter.value == "campaign") matches = !!feat.prerequisite[i].campaign;
+                else if (filter.value == "feat") matches = !!feat.prerequisite[i].feat;
+                else if (filter.value == "proficiency") matches = !!feat.prerequisite[i].proficiency;
+                else if (filter.value == "species") matches = !!feat.prerequisite[i].race;
+                else if (filter.value == "spellcasting") matches = !!(feat.prerequisite[i].spellcasting || feat.prerequisite[i].spellcasting2020 || feat.prerequisite[i].spellcastingFeature);
+            }
         } else {
             matches = feat[filter.field] == filter.value || 
             Array.isArray(feat[filter.field]) && feat[filter.field].includes(filter.value);
@@ -101,6 +112,7 @@ const featDataType = {
         "Misc":"special",
         "Ability":"ability",
         "Category":"category",
+        "Prerequisite":"prereqs",
     },
     filterOptions: [
         {
@@ -146,6 +158,18 @@ const featDataType = {
                 "weaponProf": "Weapon Proficiency",
             }
         },
+        {
+            name: "Prerequisite",
+            options: {
+                "ability": "Ability",
+                "background": "Background",
+                "campaign": "Campaign",
+                "feat": "Feat",
+                "proficiency": "Proficiency",
+                "species": "Race/Species",
+                "spellcasting": "Spellcasting",
+            }
+        }
     ],
     ANDFilters: new Set([]),
     firstAdvancedFilter: "Effects",
