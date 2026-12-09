@@ -36,13 +36,19 @@ const featDataType = {
     allItems: feats,
     compare: (a,b) => {
         if (sortingMode == 1) {
-            const aChoices = a.ability ? a.ability[0].choose ? a.ability[0].choose.from.length : 1 : 0;
-            const bChoices = b.ability ? b.ability[0].choose ? b.ability[0].choose.from.length : 1 : 0;
-            if (aChoices != bChoices) return bChoices - aChoices;
+            const aChoices = parseAbilityShort(a.ability);
+            const bChoices = parseAbilityShort(b.ability);
+            if (aChoices != bChoices) {
+                if (aChoices == "\u2013") return 1;
+                if (bChoices == "\u2013") return -1;
+                return aChoices.localeCompare(bChoices);
+            }
         } else if (sortingMode == 0) {
             if (a.name != b.name) return a.name.localeCompare(b.name);
         } else if (sortingMode == 2) {
-            if (!a.prerequisite != !b.prerequisite) return !b.prerequisite - !a.prerequisite;
+            const aPrereqs = parsePrereqs(a.prerequisite);
+            const bPrereqs = parsePrereqs(b.prerequisite);
+            if (aPrereqs != bPrereqs) return aPrereqs.localeCompare(bPrereqs);
         } else if (sortingMode == 3) {
             if (a.source != b.source) return a.source.localeCompare(b.source);
         }
