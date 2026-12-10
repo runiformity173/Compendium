@@ -53,7 +53,7 @@ function parseStrings(str) {
             if (match.includes("@creature")) {
                 final = `<a href='https://runiformity173.github.io/dnd/MonsterSearch/display/#${final.replaceAll(' ','-')}' target='_blank'>${final}</a>`
             } else if (match.includes("@spell")) {
-                final = `<a href='https://runiformity173.github.io/SpellList/view/#${final.replaceAll(' ','-')}' target='_blank'>${final}</a>`
+                final = `<a href='https://runiformity173.github.io/Compendium/view/?spell#${final.replaceAll(' ','-')}' target='_blank'>${final}</a>`
             } else if (match.includes("@i ")) {
                 final = `<i>${final}</i>`;
             } else if (match.includes("@b ")) {
@@ -283,4 +283,7 @@ function getSpellHTML(spell) {
     </dl>
     ${body}
     `);
+}
+function getPageTitleByNameField(item) {
+    return item.name;
 }
