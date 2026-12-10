@@ -33,6 +33,7 @@ function getFeatByName(name,list=feats) {
 const featDataType = {
     name: "feat",
     pluralName: "feats",
+    siteTitle: "Feat List",
     allItems: feats,
     compare: (a,b) => {
         if (sortingMode == 1) {
