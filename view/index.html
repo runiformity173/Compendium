@@ -35,6 +35,7 @@
     function loadHTML() {
       const itemName = decodeURIComponent(location.hash.slice(1)).replaceAll(" ","-");
       const item = DATATYPE.getByName(itemName);
+      document.title = DATATYPE.getPageTitle(item);
       document.querySelector("#main .item-display").innerHTML = DATATYPE.getHTML(item);
     }
     window.addEventListener("hashchange",loadHTML);

@@ -9,6 +9,7 @@ const spellDataType = {
     name: "spell",
     pluralName: "spells",
     siteTitle: "Spell List",
+    getPageTitle: getPageTitleByNameField,
     allItems: spells,
     compare: (a,b) => {
         if (sortingMode == 1) {

@@ -284,3 +284,6 @@ function getSpellHTML(spell) {
     ${body}
     `);
 }
+function getPageTitleByNameField(item) {
+    return item.name;
+}

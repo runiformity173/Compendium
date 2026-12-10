@@ -34,6 +34,7 @@ const featDataType = {
     name: "feat",
     pluralName: "feats",
     siteTitle: "Feat List",
+    getPageTitle: getPageTitleByNameField,
     allItems: feats,
     compare: (a,b) => {
         if (sortingMode == 1) {
