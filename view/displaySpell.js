@@ -160,7 +160,11 @@ function listFormat(elements, connector="and") {
     return elements.slice(0,-1).join(", ") + ", " + connector + " " + elements[elements.length-1];
 }
 function capitalize(string) {
-    return string.split(/(?<=[\(\s])/).map(o=>o[0].toUpperCase() + o.slice(1)).join("").replaceAll("(S)","(s)");
+    if (!string) return string;
+    return string.split(/((?<=[\(\s])|(?=[\(\)\s]))/).map(o=>(
+        ["a","an","the","or","by","and","at","for","in","of","on","to","up","with","so","nor","yet"].includes(o.toLowerCase()) ? o :
+        (o[0] || "").toUpperCase() + o.slice(1)
+    )).join("").replaceAll("(S)","(s)");
 }
 function parseTime(times, ritual=false) {
     const results = [];
