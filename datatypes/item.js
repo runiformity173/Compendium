@@ -92,7 +92,7 @@ const itemDataType = {
         return matches;
     },
     getFirstColumn: (item) => item.name,
-    getSecondColumn: (item) => "", // attunement
+    getSecondColumn: (item) => !item.reqAttune ? "" : "x", // attunement
     getThirdColumn: (item) => "", // rarity
     getFourthColumn: (item) => item.source,
     matchesSearch: (item, search) => {
