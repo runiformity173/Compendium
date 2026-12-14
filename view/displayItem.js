@@ -37,6 +37,13 @@ function getItemHTML(item) {
     }
     let headerString = "";
     headerString += getItemTypeString(item);
+    if (item.rarity) headerString += ", " + capitalize(item.rarity);
+    if (item.reqAttune) {
+        headerString += ", Requires Attunement";
+        if (item.reqAttune !== true) {
+            headerString += " " + capitalize(item.reqAttune);
+        }
+    }
     return parseStrings(`
     <div class="item-source" title="${DATATYPE.sourceDict[item.source]}"><h3>${item.source}</h3></div>
     <h3>${item.name}</h3>
