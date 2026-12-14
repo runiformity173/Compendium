@@ -227,15 +227,14 @@ function parseEntry(entry,avoidTitle=false) {
         final += `<strong><em>${entry.name}.</em></strong> `;
     }
     if (entry?.type == "entries" || entry?.type == "item") {
-        for (const subEntry of entry.entries) {
+        for (const subEntry of (entry.entries || [entry.entry])) {
             final += parseEntry(subEntry);
         }
     }
     if (entry?.type == "list") {
         if (entry?.style == "list-hang-notitle") {
             for (const item of entry.items) {
-                if (!item.name) console.error(entry,"doesn't have a name");
-                final += `<p class="hanging-indent">${item.name}. ${parseEntry(item,true)}</p>`;
+                final += `<p class="hanging-indent">${item.name ? item.name + ". " : ""}${parseEntry(item,true)}</p>`;
             }
         } else {
             final += "<ul>";
