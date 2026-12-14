@@ -30,7 +30,7 @@ for spell in spells:
             srcs.add(cls["name"])
     except:
         pass
-    spell["classes"] = list(srcs)
+    spell["classes"] = list(sorted(srcs))
     src = spell["source"]
     if src in foundSources: foundSources[src] += 1
     else: foundSources[src] = 1
@@ -58,7 +58,7 @@ with open("data/feats.js","w") as fl:
 
 with open("data/items.json","r") as fl:
     items = json.load(fl)["item"]
-items = [i for i in items if i["source"] not in affiliates]
+items = [i for i in items if i["source"] not in affiliates and ("rarity" not in i or i["rarity"] != "none")]
 foundItemSources = {}
 for item in items:
     src = item["source"]
