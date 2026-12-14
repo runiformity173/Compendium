@@ -1,6 +1,6 @@
 import json
 final = ""
-affiliates = {"WoW"}
+affiliates = {"WoW","TLotRR","ExE'24","ICC","ToB1'23","NWB","NS","FoEQ","CoE"}
 
 with open("data/books.json","r") as fl:
     books = json.load(fl)["book"]
@@ -55,6 +55,24 @@ featSourceDict = dict(sorted(featSourceDict.items(),key=lambda x:(-foundFeatSour
 with open("data/feats.js","w") as fl:
     fl.write("const feats = " + json.dumps(feats) + ";\n" + 
              "const featSources = " + json.dumps(featSourceDict) + ";\n")
+
+with open("data/items.json","r") as fl:
+    items = json.load(fl)["item"]
+items = [i for i in items if i["source"] not in affiliates]
+foundItemSources = {}
+for item in items:
+    src = item["source"]
+    if src in foundItemSources: foundItemSources[src] += 1
+    else: foundItemSources[src] = 1
+itemSourceDict = {}
+for book in books:
+    if book["source"] not in foundItemSources: continue
+    itemSourceDict[book["source"]] = book["name"]
+
+itemSourceDict = dict(sorted(itemSourceDict.items(),key=lambda x:(-foundItemSources[x[0]],x[0])))
+with open("data/items.js","w") as fl:
+    fl.write("const items = " + json.dumps(items) + ";\n" + 
+             "const itemSources = " + json.dumps(itemSourceDict) + ";\n")
 
 sourceDict = {}
 
