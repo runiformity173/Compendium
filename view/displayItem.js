@@ -1,5 +1,5 @@
 const itemTypeToString = {
-    "SCF": "Spellcasting Focus",
+    "SCF": "Wondrous Item, Spellcasting Focus",
     "undefined": "Wondrous Item",
     "M": "Weapon",
     "INS": "Instrument",
@@ -7,8 +7,7 @@ const itemTypeToString = {
     "WD": "Wand",
     "OTH": "Other",
     "RG": "Ring",
-    "G": "Alchemist's Doom",
-    "S": "Animated Shield",
+    "S": "Shield",
     "HA": "Heavy Armor",
     "MA": "Medium Armor",
     "P": "Potion",
