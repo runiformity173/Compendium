@@ -16,8 +16,9 @@ const itemTypeToString = {
     "LA": "Light Armor",
     "SC": "Scroll",
     "A": "Ammunition",
+    "GV": "Generic Variant",
 }
-
+const genericVariantRegex = /\{=[^\}]+\}/;
 function getItemTypeString(item) {
     let typeString = itemTypeToString[item.type?.split?.("|")[0] + []];
     if (item.baseItem) {
@@ -74,11 +75,17 @@ function getItemHTML(tempItem) {
             headerString += " " + capitalize(item.reqAttune);
         }
     }
-    return parseStrings(`
+    let tempString = `
     <div class="item-source" title="${DATATYPE.sourceDict[item.source]}"><h3>${item.source}</h3></div>
     <h3>${item.name}</h3>
     ${headerString ? "<p><em>"+headerString+"</em></p>":""}
     <span></span>
-    ${body}
-    `);
+    ${body}`;
+    // deal with generic variant properties, like weapon +1s and stuff
+    let match = genericVariantRegex.exec(tempString);
+    while (match) {
+        tempString = tempString.replaceAll(match[0],item[match[0].slice(2,-1)]);
+        match = genericVariantRegex.exec(tempString);
+    }
+    return parseStrings(tempString);
 }

@@ -46,8 +46,8 @@ function parseStrings(str) {
     if (!str) return "";
     if (typeof str === 'string' || str instanceof String) {
         if (str === "{@note Additional {@filter animal form choices|bestiary|Miscellaneous=Familiar} may be available at the DM's discretion.}") return "<em>Additional animal form choices may be available at the DM's discretion.</em>";
-        const regex = /\{@[^\s]+\s+([^|}]+)\s*\|?[^}]*\}/g;
-        return str.replace(regex, function(match, item){
+        const regex = /\{@[^\s]+\s+([^|{}]+)\s*\|?[^}{]*\}/g;
+        let out = str.replace(regex, function(match, item){
             let final = item.trim();
             foundTags.add(match.split(" ")[0].slice(2));
             if (match.includes("@creature")) {
@@ -74,6 +74,11 @@ function parseStrings(str) {
             }
             return final;
         });
+        if (regex.test(out)) {
+            return parseStrings(out);
+        } else {
+            return out;
+        }
     } else if (typeof str === 'object' && !Array.isArray(str) && str !== null) {
         return str?.roll?.exact || parseStrings(str?.entry) || "";
     }
