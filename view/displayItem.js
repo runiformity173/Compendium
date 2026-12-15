@@ -25,9 +25,39 @@ function getItemTypeString(item) {
     }
     return capitalize(typeString);
 }
-
-function getItemHTML(item) {
-    if (item["_copy"]) return "TODO: _copy entries";
+function evaluateCopies(item) {
+    if (item?._copy) {
+        const mod = item._copy._mod;
+        let otherItem = evaluateCopies(structuredClone(getItemByName(item._copy.name.replaceAll(" ","-")+"--"+item._copy.source)));
+        if (!otherItem) {
+            otherItem = {
+                entries: [
+                    `Base item: ${item._copy.name}`,
+                ],
+                source: item._copy.source,
+                source: item._copy.name,
+            }
+        }
+        item = {
+            ...otherItem,
+            ...item,
+        };
+        if (item.entries && mod?.entries) {
+            // removeArray, insertArr, replaceArr (regex...)
+            const mode = mod.entries.mode;
+            if (mode == "insertArr" && mod.entries.index == -1 || mode == "appendArr") {
+                item.entries.push(mod.entries.items);
+            } else if (mode == "replaceArr") {
+                item.entries.splice(mod.entries.replace.index,1,...mod.entries.items);
+            } else {
+                console.error(mode+" not implemented")
+            }
+        }
+    }
+    return item;
+}
+function getItemHTML(tempItem) {
+    const item = evaluateCopies(structuredClone(tempItem));
     let body = "";
     const clonedEntries = structuredClone(item.entries || []);
     if (clonedEntries.length < 1) console.log(item);

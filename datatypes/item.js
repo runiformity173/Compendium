@@ -10,7 +10,7 @@ function getItemByName(name,list=items) {
     if (name.includes("--") && list==items) {
         const itemSource = name.split("--")[1].toLowerCase();
         for (const item of list) {
-            if (item.name.toLowerCase() == itemName && itemSource == item.source.toLowerCase()) {
+            if (item.name.toLowerCase().replaceAll("-"," ") == itemName && itemSource == item.source.toLowerCase()) {
                 return item;
             }
         }
