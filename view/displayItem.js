@@ -21,6 +21,7 @@ const itemTypeToString = {
 const genericVariantRegex = /\{=[^\}]+\}/;
 function getItemTypeString(item) {
     let typeString = itemTypeToString[item.type?.split?.("|")[0] + []];
+    if (item.staff) typeString = "Staff";
     if (item.baseItem) {
         typeString += ` ({@item ${item.baseItem}})`;
     }
