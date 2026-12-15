@@ -15,7 +15,7 @@ const itemTypeToString = {
     "R": "Weapon",
     "LA": "Light Armor",
     "SC": "Scroll",
-    "A": "Ammunition"
+    "A": "Ammunition",
 }
 
 function getItemTypeString(item) {

@@ -1,7 +1,7 @@
 def generate(books, affiliates, json):
     with open("data/items.json","r") as fl:
         items = json.load(fl)["item"]
-    items = [i for i in items if i["source"] not in affiliates and ("rarity" not in i or i["rarity"] != "none")]
+    items = [i for i in items if i["source"] not in affiliates and ("rarity" not in i or i["rarity"] != "none") and ("type" not in i or i["type"] != "G")]
     foundItemSources = {}
     for item in items:
         src = item["source"]
