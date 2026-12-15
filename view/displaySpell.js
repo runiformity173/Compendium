@@ -257,7 +257,7 @@ function parseEntry(entry,avoidTitle=false) {
         for (const subEntry of entry.entries) {
             final += parseEntry(subEntry);
         }
-        final += "</div";
+        final += "</div>";
     }
     return final;
 }
