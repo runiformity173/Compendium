@@ -37,7 +37,7 @@ function getItemHTML(item) {
     }
     let headerString = "";
     headerString += getItemTypeString(item);
-    if (item.rarity) headerString += ", " + capitalize(item.rarity);
+    if (item.rarity && !["unknown (magic)","varies","other","none","unknown"].includes(item.rarity)) headerString += ", " + capitalize(item.rarity);
     if (item.reqAttune) {
         headerString += ", Requires Attunement";
         if (item.reqAttune !== true) {
