@@ -30,7 +30,7 @@ function getItemByName(name,list=items) {
         return best;
     }
 }
-const rarityOrder = ["\u2013","Common","Uncommon","Rare","Very Rare","Legendary","Artifact"];
+const rarityOrder = ["\u2013","Varies","Common","Uncommon","Rare","Very Rare","Legendary","Artifact"];
 const itemDataType = {
     name: "item",
     pluralName: "items",
@@ -100,7 +100,7 @@ const itemDataType = {
     },
     getFirstColumn: (item) => item.name,
     getSecondColumn: (item) => !item.reqAttune ? "" : "x", // attunement
-    getThirdColumn: (item) => ["common","uncommon","rare","very rare","legendary","artifact"].includes(item.rarity) ? capitalize(item.rarity) : "\u2013", // rarity
+    getThirdColumn: (item) => ["varies","common","uncommon","rare","very rare","legendary","artifact"].includes(item.rarity) ? capitalize(item.rarity) : "\u2013", // rarity
     getFourthColumn: (item) => item.source,
     matchesSearch: (item, search) => {
         const processedSearch = search.toLowerCase();

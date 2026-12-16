@@ -63,6 +63,13 @@ function getItemHTML(tempItem) {
     const item = evaluateCopies(structuredClone(tempItem));
     let body = "";
     const clonedEntries = structuredClone(item.entries || []);
+    if (item.items && !item.itemsHidden) {
+        clonedEntries.push("Multiple variations of this item exist, as listed below:");
+        clonedEntries.push({
+            type: "list",
+            items: item.items.map(o=>`{@item ${o}}`),
+        });
+    }
     if (clonedEntries.length < 1) console.log(item);
     for (const entry of clonedEntries) {
         const parsedEntry = parseEntry(entry);
