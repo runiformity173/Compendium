@@ -1,6 +1,14 @@
 def getName(item):
     return item["name"] + "--" + item["source"]
 def generate(books, affiliates, json):
+    with open("data/items-base.json","r") as fl:
+        itemEntries = json.load(fl)["itemEntry"]
+    itemEntriesDict = {}
+    while len(itemEntries)>0:
+        item = itemEntries.pop()
+        itemName = item["name"]
+        if item["source"] != "DMG": itemName += "|" + item["source"]
+        itemEntriesDict[itemName] = item["entriesTemplate"]
     with open("data/items.json","r") as fl:
         items = json.load(fl)["item"]
     with open("data/magicvariants.json","r") as fl:
@@ -45,4 +53,5 @@ def generate(books, affiliates, json):
         evaluateCopyList = newList
     with open("data/items.js","w") as fl:
         fl.write("const items = " + json.dumps(items) + ";\n" + 
-                "const itemSources = " + json.dumps(itemSourceDict) + ";\n")
+                "const itemSources = " + json.dumps(itemSourceDict) + ";\n" +
+                "const itemEntriesDict = "+json.dumps(itemEntriesDict)+";\n")
