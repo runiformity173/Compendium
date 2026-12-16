@@ -159,7 +159,7 @@ function loadTable(table) {
     return el.outerHTML;
 }
 function listFormat(elements, connector="and") {
-    if (elements.length == 0) return;
+    if (elements.length == 0 || typeof elements === "string") return;
     if (elements.length == 1) return elements[0];
     if (elements.length == 2) return elements[0] + " " + connector + " " + elements[1];
     return elements.slice(0,-1).join(", ") + ", " + connector + " " + elements[elements.length-1];
@@ -227,8 +227,18 @@ function parseDuration(durations) {
     }
     return listFormat(results, "or");
 }
+const itemEntryRegex = /^\{#itemEntry\s([^}]+)\}$/;
 function parseEntry(entry,avoidTitle=false) {
     if (typeof entry === "string") {
+        const match = itemEntryRegex.exec(entry);
+        if (match && match[1] in itemEntriesDict) {
+            let body = "";
+            for (const entry of itemEntriesDict[match[1]]) {
+                const parsedEntry = parseEntry(entry);
+                body += entry?.type == "table" ? parsedEntry : `<p>${parsedEntry}</p>`;
+            }
+            return body;
+        }
         return entry;
     }
     let final = "";

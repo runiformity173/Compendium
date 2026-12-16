@@ -19,6 +19,7 @@ const itemTypeToString = {
     "GV": "Generic Variant",
 }
 const genericVariantRegex = /\{=[^\}]+\}/;
+const itemEntryPropertyRegex = /\{\{[^\}]*item\.([^}]+)\}\}/;
 function getItemTypeString(item) {
     let typeString = itemTypeToString[item.type?.split?.("|")[0] + []];
     if (item.staff) typeString = "Staff";
@@ -87,6 +88,15 @@ function getItemHTML(tempItem) {
     while (match) {
         tempString = tempString.replaceAll(match[0],item[match[0].slice(2,-1)]);
         match = genericVariantRegex.exec(tempString);
+    }
+    // deal with item entry properties
+    match = itemEntryPropertyRegex.exec(tempString);
+    while (match) {
+        const property = match[1];
+        let substitute = listFormat(item[property]) || item[property];
+        if (match[0].includes("getFullImmRes")) substitute = capitalize(substitute);
+        tempString = tempString.replaceAll(match[0],substitute);
+        match = itemEntryPropertyRegex.exec(tempString);
     }
     return parseStrings(tempString);
 }
