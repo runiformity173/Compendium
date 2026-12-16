@@ -1,3 +1,5 @@
+def getName(item):
+    return item["name"] + "--" + item["source"]
 def generate(books, affiliates, json):
     with open("data/items.json","r") as fl:
         items = json.load(fl)["item"]
@@ -20,8 +22,27 @@ def generate(books, affiliates, json):
     for book in books:
         if book["source"] not in foundItemSources: continue
         itemSourceDict[book["source"]] = book["name"]
-
     itemSourceDict = dict(sorted(itemSourceDict.items(),key=lambda x:(-foundItemSources[x[0]],x[0])))
+    itemByNames = {}
+    evaluateCopyList = []
+    for i in items:
+        if "_copy" in i:
+            evaluateCopyList.append(i)
+        else:
+            itemByNames[getName(i)] = i
+    for _ in range(20):
+        if len(evaluateCopyList) == 0: break
+        newList = []
+        for i in evaluateCopyList:
+            if getName(i["_copy"]) in itemByNames:
+                toCopy = itemByNames[getName(i["_copy"])]
+                for j in toCopy:
+                    if j not in i:
+                        i[j] = toCopy[j]
+                itemByNames[getName(i)] = i
+            else:
+                newList.append(i)
+        evaluateCopyList = newList
     with open("data/items.js","w") as fl:
         fl.write("const items = " + json.dumps(items) + ";\n" + 
                 "const itemSources = " + json.dumps(itemSourceDict) + ";\n")
