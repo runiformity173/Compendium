@@ -65,33 +65,12 @@ const itemDataType = {
         let matches;
         if (filter.field == "special") {
             matches = false;
-            if (filter.value == "repeatable") matches = !!item.repeatable;
-            else if (filter.value == "armorProf") matches = !!item.armorProficiencies?.length;
-            else if (filter.value == "conditionImmune") matches = !!item.conditionImmune?.length;
+            if (filter.value == "conditionImmune") matches = !!item.conditionImmune?.length;
             else if (filter.value == "damageImmune") matches = !!item.immune?.length;
             else if (filter.value == "damageResist") matches = !!item.resist?.length;
-            else if (filter.value == "languageProf") matches = !!item.languageProficiencies?.length || !!item.skillToolLanguageProficiencies?.length;
-            else if (filter.value == "toolProf") matches = !!item.toolProficiencies?.length || !!item.skillToolLanguageProficiencies?.length;
-            else if (filter.value == "skillProf") matches = !!item.skillProficiencies?.length || !!item.skillToolLanguageProficiencies?.length;
-            else if (filter.value == "weaponProf") matches = !!item.weaponProficiencies?.length;
-            else if (filter.value == "speed") matches = !!item.traitTags?.includes?.("Speed");
-            else if (filter.value == "spellcasting") matches = !!item.additionalSpells?.length;
-        } else if (filter.field == "ability") {
-            matches = parseAbilityShort(item.ability).includes("Any") ||
-                        parseAbilityShort(item.ability).includes(capitalize(filter.value));
-        } else if (filter.field == "category") {
-            matches = item.category == filter.value || !item.category && filter.value == "none" || filter.value == "FS" && item.category?.includes?.("FS");
-        } else if (filter.field == "prereqs") {
-            matches = false
-            for (let i = 0; i < (item.prerequisite?.length || 0) && !matches;i++) {
-                if (filter.value == "ability") matches = !!item.prerequisite[i].ability;
-                else if (filter.value == "background") matches = !!item.prerequisite[i].background;
-                else if (filter.value == "campaign") matches = !!item.prerequisite[i].campaign;
-                else if (filter.value == "feat") matches = !!item.prerequisite[i].feat;
-                else if (filter.value == "proficiency") matches = !!item.prerequisite[i].proficiency;
-                else if (filter.value == "species") matches = !!item.prerequisite[i].race;
-                else if (filter.value == "spellcasting") matches = !!(item.prerequisite[i].spellcasting || item.prerequisite[i].spellcasting2020 || item.prerequisite[i].spellcastingFeature);
-            }
+            else if (filter.value == "languageProf") matches = !!item.grantsLanguage;
+            else if (filter.value == "otherProf") matches = !!item.grantsProficiency;
+            else if (filter.value == "spellcasting") matches = !!item.attachedSpells;
         } else {
             matches = item[filter.field] == filter.value || 
             Array.isArray(item[filter.field]) && item[filter.field].includes(filter.value);
@@ -110,10 +89,9 @@ const itemDataType = {
     getHTMLId: (item) => item.name + " " + item.source,
     fieldMap: {
         "Source":"source",
-        "Misc":"special",
-        "Ability":"ability",
-        "Category":"category",
-        "Prerequisite":"prereqs",
+        "Effects":"special",
+        "Rarity":"rarity",
+        // "Attunement":"attunement",
     },
     filterOptions: [
         {
@@ -121,59 +99,45 @@ const itemDataType = {
             options: Object.fromEntries(Object.keys(itemSources).map(o=>[o,o]))
         },
         {
-            name: "Ability",
+            name: "Rarity",
             options: {
-                "str":"Strength",
-                "dex":"Dexterity",
-                "con":"Constitution",
-                "int":"Intelligence",
-                "wis":"Wisdom",
-                "cha":"Charisma",
+                "common":"Common",
+                "uncommon":"Uncommon",
+                "rare":"Rare",
+                "very rare":"Very Rare",
+                "legendary":"Legendary",
+                "artifact":"Artifact",
+                "varies": "Varies",
+                "unknown": "Unknown",
+                "unknown (magic)": "Unknown (Magic)",
             }
         },
         {
-            name: "Category",
+            name: "Effects",
             options: {
-                "D":"Dragonmark",
-                "DG":"Dark Gift",
-                "EB":"Epic Boon",
-                "FS":"Fighting Style",
-                "G":"General",
-                "O":"Origin",
-                "none":"Other",
-            }
-        },
-        {
-            name: "Misc",
-            options: {
-                "armorProf": "Armor Training",
                 "conditionImmune": "Condition Immunity",
                 "damageImmune": "Damage Immunity",
                 "damageResist": "Damage Resistance",
-                "languageProf": "Language Proficiency",
-                "repeatable": "Repeatable",
-                "skillProf": "Skill Proficiency",
-                "speed": "Speed",
-                "spellcasting": "Spellcasting",
-                "toolProf": "Tool Proficiency",
-                "weaponProf": "Weapon Proficiency",
+                "languageProf": "Grants Language",
+                "otherProf": "Grants Proficiency",
+                "spellcasting": "Includes Spells",
             }
         },
-        {
-            name: "Prerequisite",
-            options: {
-                "ability": "Ability",
-                "background": "Background",
-                "campaign": "Campaign",
-                "feat": "Feat",
-                "proficiency": "Proficiency",
-                "species": "Race/Species",
-                "spellcasting": "Spellcasting",
-            }
-        }
+        // {
+        //     name: "Attunement",
+        //     options: {
+        //         "ability": "Ability",
+        //         "background": "Background",
+        //         "campaign": "Campaign",
+        //         "feat": "Feat",
+        //         "proficiency": "Proficiency",
+        //         "species": "Race/Species",
+        //         "spellcasting": "Spellcasting",
+        //     }
+        // }
     ],
     ANDFilters: new Set([]),
-    firstAdvancedFilter: "Effects",
+    firstAdvancedFilter: "Effects, but only when there are enough",
     sourceDict: itemSources,
     secondColumnName: "Attunement",
     thirdColumnName: "Rarity",
