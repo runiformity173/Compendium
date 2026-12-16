@@ -2,3 +2,4 @@ bootstrap.js
 bootstrap.css
 .DS_Store
 TEMPORARY_TODO.md
+__pycache__

@@ -46,14 +46,17 @@ function parseStrings(str) {
     if (!str) return "";
     if (typeof str === 'string' || str instanceof String) {
         if (str === "{@note Additional {@filter animal form choices|bestiary|Miscellaneous=Familiar} may be available at the DM's discretion.}") return "<em>Additional animal form choices may be available at the DM's discretion.</em>";
-        const regex = /\{@[^\s]+\s+([^|}]+)\s*\|?[^}]*\}/g;
-        return str.replace(regex, function(match, item){
+        const regex = /\{@[^\s]+\s+([^|{}]+)\s*\|?[^}{]*\}/g;
+        let out = str.replace(regex, function(match, item){
             let final = item.trim();
             foundTags.add(match.split(" ")[0].slice(2));
+            const searchableName = (final.replaceAll(" ", "-") + (match.includes("|")?"--"+match.split("|")[1].replaceAll("}",""):"")).toLowerCase();
             if (match.includes("@creature")) {
                 final = `<a href='https://runiformity173.github.io/dnd/MonsterSearch/display/#${final.replaceAll(' ','-')}' target='_blank'>${final}</a>`
             } else if (match.includes("@spell")) {
-                final = `<a href='https://runiformity173.github.io/Compendium/view/?spell#${final.replaceAll(' ','-')}' target='_blank'>${final}</a>`
+                final = `<a href='https://runiformity173.github.io/Compendium/view/?spell#${searchableName}' target='_blank'>${final}</a>`
+            } else if (match.includes("@item")) {
+                final = `<a href='https://runiformity173.github.io/Compendium/view/?item#${searchableName}' target='_blank'>${final}</a>`
             } else if (match.includes("@i ")) {
                 final = `<i>${final}</i>`;
             } else if (match.includes("@b ")) {
@@ -74,6 +77,11 @@ function parseStrings(str) {
             }
             return final;
         });
+        if (regex.test(out)) {
+            return parseStrings(out);
+        } else {
+            return out;
+        }
     } else if (typeof str === 'object' && !Array.isArray(str) && str !== null) {
         return str?.roll?.exact || parseStrings(str?.entry) || "";
     }
@@ -154,13 +162,17 @@ function loadTable(table) {
     return el.outerHTML;
 }
 function listFormat(elements, connector="and") {
-    if (elements.length == 0) return;
+    if (elements.length == 0 || typeof elements === "string") return;
     if (elements.length == 1) return elements[0];
     if (elements.length == 2) return elements[0] + " " + connector + " " + elements[1];
     return elements.slice(0,-1).join(", ") + ", " + connector + " " + elements[elements.length-1];
 }
 function capitalize(string) {
-    return string.split(/(?<=[\(\s])/).map(o=>o[0].toUpperCase() + o.slice(1)).join("").replaceAll("(S)","(s)");
+    if (!string) return string;
+    return string.split(/((?<=[\(\s])|(?=[\(\)\s]))/).map(o=>(
+        ["a","an","the","or","by","and","at","for","in","of","on","to","up","with","so","nor","yet"].includes(o.toLowerCase()) ? o :
+        (o[0] || "").toUpperCase() + o.slice(1)
+    )).join("").replaceAll("(S)","(s)");
 }
 function parseTime(times, ritual=false) {
     const results = [];
@@ -218,8 +230,18 @@ function parseDuration(durations) {
     }
     return listFormat(results, "or");
 }
+const itemEntryRegex = /^\{#itemEntry\s([^}]+)\}$/;
 function parseEntry(entry,avoidTitle=false) {
     if (typeof entry === "string") {
+        const match = itemEntryRegex.exec(entry);
+        if (match && match[1] in itemEntriesDict) {
+            let body = "";
+            for (const entry of itemEntriesDict[match[1]]) {
+                const parsedEntry = parseEntry(entry);
+                body += entry?.type == "table" ? parsedEntry : `<p>${parsedEntry}</p>`;
+            }
+            return body;
+        }
         return entry;
     }
     let final = "";
@@ -227,15 +249,14 @@ function parseEntry(entry,avoidTitle=false) {
         final += `<strong><em>${entry.name}.</em></strong> `;
     }
     if (entry?.type == "entries" || entry?.type == "item") {
-        for (const subEntry of entry.entries) {
+        for (const subEntry of (entry.entries || [entry.entry])) {
             final += parseEntry(subEntry);
         }
     }
     if (entry?.type == "list") {
         if (entry?.style == "list-hang-notitle") {
             for (const item of entry.items) {
-                if (!item.name) console.error(entry,"doesn't have a name");
-                final += `<p class="hanging-indent">${item.name}. ${parseEntry(item,true)}</p>`;
+                final += `<p class="hanging-indent">${item.name ? item.name + ". " : ""}${parseEntry(item,true)}</p>`;
             }
         } else {
             final += "<ul>";
@@ -254,7 +275,7 @@ function parseEntry(entry,avoidTitle=false) {
         for (const subEntry of entry.entries) {
             final += parseEntry(subEntry);
         }
-        final += "</div";
+        final += "</div>";
     }
     return final;
 }
