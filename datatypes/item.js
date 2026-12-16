@@ -30,6 +30,7 @@ function getItemByName(name,list=items) {
         return best;
     }
 }
+const rarityOrder = ["\u2013","Common","Uncommon","Rare","Very Rare","Legendary","Artifact"];
 const itemDataType = {
     name: "item",
     pluralName: "items",
@@ -38,15 +39,21 @@ const itemDataType = {
     allItems: items,
     compare: (a,b) => {
         if (sortingMode == 1) {
-            // attunement
+            const attune1 = +!!a.reqAttune;
+            const attune2 = +!!b.reqAttune;
+            if (attune1 != attune2) return attune1 - attune2;
         } else if (sortingMode == 0) {
             if (a.name != b.name) return a.name.localeCompare(b.name);
         } else if (sortingMode == 2) {
-            // rarity
+            const order1 = rarityOrder.indexOf(DATATYPE.getThirdColumn(a));
+            const order2 = rarityOrder.indexOf(DATATYPE.getThirdColumn(b));
+            if (order1 != order2) return order1 - order2;
         } else if (sortingMode == 3) {
             if (a.source != b.source) return a.source.localeCompare(b.source);
         }
-        // if (a.category != b.category) rarity
+        const order1 = rarityOrder.indexOf(DATATYPE.getThirdColumn(a));
+        const order2 = rarityOrder.indexOf(DATATYPE.getThirdColumn(b));
+        if (order1 != order2) return order1 - order2;
         if (a.name != b.name) return a.name.localeCompare(b.name);
         if (a.source != b.source) return a.source.localeCompare(b.source);
         return 0;
@@ -93,7 +100,7 @@ const itemDataType = {
     },
     getFirstColumn: (item) => item.name,
     getSecondColumn: (item) => !item.reqAttune ? "" : "x", // attunement
-    getThirdColumn: (item) => "", // rarity
+    getThirdColumn: (item) => ["common","uncommon","rare","very rare","legendary","artifact"].includes(item.rarity) ? capitalize(item.rarity) : "\u2013", // rarity
     getFourthColumn: (item) => item.source,
     matchesSearch: (item, search) => {
         const processedSearch = search.toLowerCase();
