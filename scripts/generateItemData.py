@@ -10,7 +10,8 @@ def generate(books, affiliates, json):
         if item["source"] != "DMG": itemName += "|" + item["source"]
         itemEntriesDict[itemName] = item["entriesTemplate"]
     with open("data/items.json","r") as fl:
-        items = json.load(fl)["item"]
+        rawItems = json.load(fl)
+        items = rawItems["item"] + rawItems["itemGroup"]
     with open("data/magicvariants.json","r") as fl:
         variants = json.load(fl)["magicvariant"]
     for i in variants:
