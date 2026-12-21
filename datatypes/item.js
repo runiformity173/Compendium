@@ -71,6 +71,13 @@ const itemDataType = {
             else if (filter.value == "languageProf") matches = !!item.grantsLanguage;
             else if (filter.value == "otherProf") matches = !!item.grantsProficiency;
             else if (filter.value == "spellcasting") matches = !!item.attachedSpells;
+            else if (filter.value == "bonusAc") matches = !!item.bonusAc;
+            else if (filter.value == "bonusProficiencyBonus") matches = !!item.bonusProficiencyBonus;
+            else if (filter.value == "bonusSpellAttack") matches = !!item.bonusSpellAttack;
+            else if (filter.value == "bonusSpellSaveDc") matches = !!item.bonusSpellSaveDc;
+            else if (filter.value == "bonusSavingThrow") matches = !!item.bonusSavingThrow;
+            else if (filter.value == "bonusWeaponAttack") matches = !!item.bonusWeaponAttack || !!item.bonusWeapon;
+            else if (filter.value == "bonusWeaponDamage") matches = !!item.bonusWeaponDamage || !!item.bonusWeapon;
         } else if (filter.field == "type") {
             const type = (item.type || "None").split("|")[0];
             if (filter.value == "wondrous") matches = !!item.wondrous;
@@ -111,6 +118,7 @@ const itemDataType = {
         "Effects":"special",
         "Rarity":"rarity",
         "Type":"type",
+        "Bonus":"special",
         "Attunement":"attunement",
         "Damage Resistance":"resist",
         "Damage Immunity":"immune",
@@ -154,6 +162,18 @@ const itemDataType = {
                 "staff": "Staff",
                 "WD": "Wand",
                 "wondrous": "Wondrous Item",
+            }
+        },
+        {
+            name: "Bonus",
+            options: {
+                "bonusAc": "Armor Class",
+                "bonusProficiencyBonus": "Proficiency Bonus",
+                "bonusSpellAttack": "Spell Attack",
+                "bonusSpellSaveDc": "Spell Save DC",
+                "bonusSavingThrow":"Saving Throws",
+                "bonusWeaponAttack":"Weapon Attack",
+                "bonusWeaponDamage":"Weapon Damage",
             }
         },
         {
