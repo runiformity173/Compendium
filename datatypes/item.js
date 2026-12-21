@@ -74,6 +74,7 @@ const itemDataType = {
         } else if (filter.field == "type") {
             const type = (item.type || "None").split("|")[0];
             if (filter.value == "wondrous") matches = !!item.wondrous;
+            else if (filter.value == "staff") matches = !!item.staff;
             else {
                 matches = type == filter.value || (item.genericTypes || "").includes(filter.value);
             }
@@ -125,23 +126,23 @@ const itemDataType = {
         {
             name: "Type",
             options: {
-                "SCF": "Spellcasting Focus",
-                "wondrous": "Wondrous Item",
-                "M": "Melee Weapon",
-                "INS": "Instrument",
-                "RD": "Rod",
-                "WD": "Wand",
-                "OTH": "Other",
-                "RG": "Ring",
-                "S": "Shield",
-                "HA": "Heavy Armor",
-                "MA": "Medium Armor",
-                "P": "Potion",
-                "OTH": "Other",
-                "R": "Ranged Weapon",
-                "LA": "Light Armor",
-                "SC": "Scroll",
                 "A": "Ammunition",
+                "HA": "Heavy Armor",
+                "INS": "Instrument",
+                "LA": "Light Armor",
+                "MA": "Medium Armor",
+                "M": "Melee Weapon",
+                "OTH": "Other",
+                "P": "Potion",
+                "R": "Ranged Weapon",
+                "RG": "Ring",
+                "RD": "Rod",
+                "SC": "Scroll",
+                "S": "Shield",
+                "SCF": "Spellcasting Focus",
+                "staff": "Staff",
+                "WD": "Wand",
+                "wondrous": "Wondrous Item",
             }
         },
         {
