@@ -46,7 +46,7 @@ def generate(books, affiliates, json):
             if getName(i["_copy"]) in itemByNames:
                 toCopy = itemByNames[getName(i["_copy"])]
                 for j in toCopy:
-                    if j not in i:
+                    if j not in i and j != "entries":
                         i[j] = toCopy[j]
                 itemByNames[getName(i)] = i
             else:
