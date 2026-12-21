@@ -71,6 +71,13 @@ const itemDataType = {
             else if (filter.value == "languageProf") matches = !!item.grantsLanguage;
             else if (filter.value == "otherProf") matches = !!item.grantsProficiency;
             else if (filter.value == "spellcasting") matches = !!item.attachedSpells;
+        } else if (filter.field == "type") {
+            const type = (item.type || "None").split("|")[0];
+            if (filter.value == "wondrous") matches = !!item.wondrous;
+            else {
+                matches = type == filter.value || (item.genericTypes || "").includes(filter.value);
+            }
+
         } else {
             matches = item[filter.field] == filter.value || 
             Array.isArray(item[filter.field]) && item[filter.field].includes(filter.value);
@@ -91,6 +98,7 @@ const itemDataType = {
         "Source":"source",
         "Effects":"special",
         "Rarity":"rarity",
+        "Type":"type",
         // "Attunement":"attunement",
         "Damage Resistance":"resist",
         "Damage Immunity":"immune",
@@ -112,6 +120,28 @@ const itemDataType = {
                 "varies": "Varies",
                 "unknown": "Unknown",
                 "unknown (magic)": "Unknown (Magic)",
+            }
+        },
+        {
+            name: "Type",
+            options: {
+                "SCF": "Spellcasting Focus",
+                "wondrous": "Wondrous Item",
+                "M": "Melee Weapon",
+                "INS": "Instrument",
+                "RD": "Rod",
+                "WD": "Wand",
+                "OTH": "Other",
+                "RG": "Ring",
+                "S": "Shield",
+                "HA": "Heavy Armor",
+                "MA": "Medium Armor",
+                "P": "Potion",
+                "OTH": "Other",
+                "R": "Ranged Weapon",
+                "LA": "Light Armor",
+                "SC": "Scroll",
+                "A": "Ammunition",
             }
         },
         {
