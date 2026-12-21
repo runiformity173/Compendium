@@ -78,7 +78,18 @@ const itemDataType = {
             else {
                 matches = type == filter.value || (item.genericTypes || "").includes(filter.value);
             }
-
+        } else if (filter.field == "attunement") {
+            if (filter.value == "optional") matches = item.reqAttune == "optional";
+            else if (filter.value == "attunement") matches = !!item.reqAttune;
+            else if (!item.reqAttuneTags) matches = false;
+            else if (filter.value == "background") matches = !!JSON.stringify(item.reqAttuneTags).includes('"background":"');
+            else if (filter.value == "spellcaster") matches = !!JSON.stringify(item.reqAttuneTags).includes('"spellcasting":true');
+            else if (filter.value.includes("class:")) matches = !!JSON.stringify(item.reqAttuneTags).includes('"class":"'+filter.value.split(":")[1]);
+            else if (filter.value == "alignment") matches = !!JSON.stringify(item.reqAttuneTags).includes('"alignment":[');
+            else if (filter.value == "species") matches = !!JSON.stringify(item.reqAttuneTags).includes('"race":"');
+            else {
+                console.error("unknown attunement requirement:",filter.value)
+            }
         } else {
             matches = item[filter.field] == filter.value || 
             Array.isArray(item[filter.field]) && item[filter.field].includes(filter.value);
@@ -100,7 +111,7 @@ const itemDataType = {
         "Effects":"special",
         "Rarity":"rarity",
         "Type":"type",
-        // "Attunement":"attunement",
+        "Attunement":"attunement",
         "Damage Resistance":"resist",
         "Damage Immunity":"immune",
     },
@@ -156,18 +167,27 @@ const itemDataType = {
                 "spellcasting": "Includes Spells",
             }
         },
-        // {
-        //     name: "Attunement",
-        //     options: {
-        //         "ability": "Ability",
-        //         "background": "Background",
-        //         "campaign": "Campaign",
-        //         "feat": "Feat",
-        //         "proficiency": "Proficiency",
-        //         "species": "Race/Species",
-        //         "spellcasting": "Spellcasting",
-        //     }
-        // },
+        {
+            name: "Attunement",
+            options: {
+                "attunement": "Requires Attunement",
+                "optional": "Attunement Optional",
+                "class:artificer": "Class: Artificer",
+                "class:bard": "Class: Bard",
+                "class:cleric": "Class: Cleric",
+                "class:druid": "Class: Druid",
+                "class:monk": "Class: Monk",
+                "class:paladin": "Class: Paladin",
+                "class:ranger": "Class: Ranger",
+                "class:sorcerer": "Class: Sorcerer",
+                "class:warlock": "Class: Warlock",
+                "class:wizard": "Class: Wizard",
+                "background": "Background",
+                "alignment": "Alignment",
+                "species": "Race/Species",
+                "spellcaster": "Spellcaster",
+            }
+        },
         {
             name: "Damage Resistance",
             options: {
@@ -206,7 +226,7 @@ const itemDataType = {
         },
     ],
     ANDFilters: new Set([]),
-    firstAdvancedFilter: "Effects, but only when there are enough",
+    firstAdvancedFilter: "Effects",
     sourceDict: itemSources,
     secondColumnName: "Attunement",
     thirdColumnName: "Rarity",
