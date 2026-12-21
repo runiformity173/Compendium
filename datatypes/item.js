@@ -30,7 +30,7 @@ function getItemByName(name,list=items) {
         return best;
     }
 }
-const rarityOrder = ["\u2013","Varies","Common","Uncommon","Rare","Very Rare","Legendary","Artifact"];
+const rarityOrder = ["Common","Uncommon","Rare","Very Rare","Legendary","Artifact","Varies","\u2013"];
 const itemDataType = {
     name: "item",
     pluralName: "items",
