@@ -38,7 +38,7 @@ function evaluateCopies(item) {
                     `Base item: ${item._copy.name}`,
                 ],
                 source: item._copy.source,
-                source: item._copy.name,
+                name: item._copy.name,
             }
         }
         item = {
