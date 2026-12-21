@@ -71,6 +71,13 @@ const itemDataType = {
             else if (filter.value == "languageProf") matches = !!item.grantsLanguage;
             else if (filter.value == "otherProf") matches = !!item.grantsProficiency;
             else if (filter.value == "spellcasting") matches = !!item.attachedSpells;
+            else if (filter.value == "ability") matches = !!item.ability;
+            else if (filter.value == "charges") matches = !!item.charges;
+            else if (filter.value == "curse") matches = !!item.curse;
+            else if (filter.value == "light") matches = !!item.light;
+            else if (filter.value == "sentient") matches = !!item.sentient;
+            else if (filter.value == "modifySpeed") matches = !!item.modifySpeed;
+            else if (filter.value == "critThreshold") matches = !!item.critThreshold;
             else if (filter.value == "bonusAc") matches = !!item.bonusAc;
             else if (filter.value == "bonusProficiencyBonus") matches = !!item.bonusProficiencyBonus;
             else if (filter.value == "bonusSpellAttack") matches = !!item.bonusSpellAttack;
@@ -78,6 +85,7 @@ const itemDataType = {
             else if (filter.value == "bonusSavingThrow") matches = !!item.bonusSavingThrow;
             else if (filter.value == "bonusWeaponAttack") matches = !!item.bonusWeaponAttack || !!item.bonusWeapon;
             else if (filter.value == "bonusWeaponDamage") matches = !!item.bonusWeaponDamage || !!item.bonusWeapon;
+            else if (filter.value == "consumable") matches = (item.miscTags || []).includes("CNS");
         } else if (filter.field == "type") {
             const type = (item.type || "None").split("|")[0];
             if (filter.value == "wondrous") matches = !!item.wondrous;
@@ -179,12 +187,20 @@ const itemDataType = {
         {
             name: "Effects",
             options: {
+                "ability": "Ability Score Adjustment",
+                "charges": "Charges",
                 "conditionImmune": "Condition Immunity",
+                "consumable": "Consumable",
+                "critThreshold": "Crit Threshold",
+                "curse": "Cursed",
                 "damageImmune": "Damage Immunity",
                 "damageResist": "Damage Resistance",
                 "languageProf": "Grants Language",
                 "otherProf": "Grants Proficiency",
                 "spellcasting": "Includes Spells",
+                "light": "Emits Light",
+                "sentient": "Sentient",
+                "modifySpeed": "Speed Adjustment",
             }
         },
         {
