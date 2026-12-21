@@ -55,7 +55,7 @@ function parseStrings(str) {
                 final = `<a href='https://runiformity173.github.io/dnd/MonsterSearch/display/#${final.replaceAll(' ','-')}' target='_blank'>${final}</a>`
             } else if (match.includes("@spell")) {
                 final = `<a href='https://runiformity173.github.io/Compendium/view/?spell#${searchableName}' target='_blank'>${final}</a>`
-            } else if (match.includes("@item")) {
+            } else if (match.includes("@item") && getItemByName(searchableName)) {
                 final = `<a href='https://runiformity173.github.io/Compendium/view/?item#${searchableName}' target='_blank'>${final}</a>`
             } else if (match.includes("@i ")) {
                 final = `<i>${final}</i>`;
