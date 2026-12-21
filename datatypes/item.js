@@ -173,6 +173,27 @@ const itemDataType = {
             }
         },
         {
+            name: "Attunement",
+            options: {
+                "attunement": "Requires Attunement",
+                "optional": "Attunement Optional",
+                "class:artificer": "Class: Artificer",
+                "class:bard": "Class: Bard",
+                "class:cleric": "Class: Cleric",
+                "class:druid": "Class: Druid",
+                "class:monk": "Class: Monk",
+                "class:paladin": "Class: Paladin",
+                "class:ranger": "Class: Ranger",
+                "class:sorcerer": "Class: Sorcerer",
+                "class:warlock": "Class: Warlock",
+                "class:wizard": "Class: Wizard",
+                "background": "Background",
+                "alignment": "Alignment",
+                "species": "Race/Species",
+                "spellcaster": "Spellcaster",
+            }
+        },
+        {
             name: "Bonus",
             options: {
                 "bonusAc": "Armor Class",
@@ -201,27 +222,6 @@ const itemDataType = {
                 "light": "Emits Light",
                 "sentient": "Sentient",
                 "modifySpeed": "Speed Adjustment",
-            }
-        },
-        {
-            name: "Attunement",
-            options: {
-                "attunement": "Requires Attunement",
-                "optional": "Attunement Optional",
-                "class:artificer": "Class: Artificer",
-                "class:bard": "Class: Bard",
-                "class:cleric": "Class: Cleric",
-                "class:druid": "Class: Druid",
-                "class:monk": "Class: Monk",
-                "class:paladin": "Class: Paladin",
-                "class:ranger": "Class: Ranger",
-                "class:sorcerer": "Class: Sorcerer",
-                "class:warlock": "Class: Warlock",
-                "class:wizard": "Class: Wizard",
-                "background": "Background",
-                "alignment": "Alignment",
-                "species": "Race/Species",
-                "spellcaster": "Spellcaster",
             }
         },
         {
@@ -262,7 +262,7 @@ const itemDataType = {
         },
     ],
     ANDFilters: new Set([]),
-    firstAdvancedFilter: "Effects",
+    firstAdvancedFilter: "Bonus",
     sourceDict: itemSources,
     secondColumnName: "Attunement",
     thirdColumnName: "Rarity",
