@@ -52,7 +52,6 @@ function parseStrings(str) {
             foundTags.add(match.split(" ")[0].slice(2));
             const searchableName = (final.replaceAll(" ", "-") + (match.includes("|")?"--"+match.split("|")[1].replaceAll("}",""):"")).toLowerCase();
             const encodedName = encodeURIComponent(searchableName).replaceAll("'","%27");
-            console.log(searchableName)
             if (match.includes("@creature")) {
                 final = `<a href='https://runiformity173.github.io/dnd/MonsterSearch/display/#${final.replaceAll(' ','-')}' target='_blank'>${final}</a>`
             } else if (match.includes("@spell")) {
