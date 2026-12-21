@@ -93,6 +93,7 @@ const itemDataType = {
         "Rarity":"rarity",
         // "Attunement":"attunement",
         "Damage Resistance":"resist",
+        "Damage Immunity":"immune",
     },
     filterOptions: [
         {
@@ -153,7 +154,25 @@ const itemDataType = {
                 "slashing":"Slashing",
                 "thunder":"Thunder",
             },
-        }
+        },
+        {
+            name: "Damage Immunity",
+            options: {
+                "acid":"Acid",
+                "bludgeoning":"Bludgeoning",
+                "cold":"Cold",
+                "fire":"Fire",
+                "force":"Force",
+                "lightning":"Lightning",
+                "necrotic":"Necrotic",
+                "piercing":"Piercing",
+                "poison":"Poison",
+                "psychic":"Psychic",
+                "radiant":"Radiant",
+                "slashing":"Slashing",
+                "thunder":"Thunder",
+            },
+        },
     ],
     ANDFilters: new Set([]),
     firstAdvancedFilter: "Effects, but only when there are enough",
