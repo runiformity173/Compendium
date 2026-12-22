@@ -1,5 +1,8 @@
 ## TODO
 - Monster data type
 
-- Print styling / spellbook export
+- Main menu for between datatypes
+- Lore and images
+
 - Complex filters, with AND and OR selection?
+- Print styling / spellbook export
