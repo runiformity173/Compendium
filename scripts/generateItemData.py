@@ -1,3 +1,4 @@
+from sys import stderr
 def getName(item):
     return item["name"] + "--" + item["source"]
 def generate(books, affiliates, json):
@@ -20,6 +21,37 @@ def generate(books, affiliates, json):
             item = i["inherits"]
             del i["inherits"]
         item |= i
+        if ("requires" in i):
+            item["genericTypes"] = []
+            for req in item["requires"]:
+                if "type" in req:
+                    item["genericTypes"].append(req["type"].split("|")[0])
+                elif "sword" in req or "spear" in req or "polearm" in req or "axe" in req:
+                    item["genericTypes"].append("M")
+                elif "crossbow" in req or "bow" in req or "net" in req:
+                    item["genericTypes"].append("R")
+                elif "bolt" in req or "arrow" in req:
+                    item["genericTypes"].append("A")
+                elif "name" in req:
+                    if req["name"] in ["Spear","Sickle","Shortsword","Handaxe","Longsword","Greataxe","Warhammer","Maul","Lance","Rapier","Greatsword","Halberd","Scimitar","Dagger","Battleaxe","Pike","Glaive"]:
+                        item["genericTypes"].append("M")
+                    elif req["name"] in ["Light Crossbow","Shortbow","Pistol","Musket","Heavy Crossbow","Longbow"]:
+                        item["genericTypes"].append("R")
+                    elif req["name"] in ["Chain Mail","Plate Armor"]:
+                        item["genericTypes"].append("HA")
+                    elif req["name"] in ["Half Plate Armor","Chain Shirt","Breastplate"]:
+                        item["genericTypes"].append("MA")
+                    else:
+                        print("Unknown name:",req["name"],file=stderr)
+                elif "armor" in req:
+                    item["genericTypes"].append("LA")
+                    item["genericTypes"].append("MA")
+                    item["genericTypes"].append("HA")
+                elif "dmgType" in req or "weapon" in req or "weaponCategory" in req:
+                    item["genericTypes"].append("M")
+                    item["genericTypes"].append("R")
+                else:
+                    print(item,file=stderr)
         items.append(item)
     items = [i for i in items if i["source"] not in affiliates and ("rarity" not in i or i["rarity"] != "none") and ("type" not in i or i["type"] != "G")]
     foundItemSources = {}
@@ -46,7 +78,7 @@ def generate(books, affiliates, json):
             if getName(i["_copy"]) in itemByNames:
                 toCopy = itemByNames[getName(i["_copy"])]
                 for j in toCopy:
-                    if j not in i:
+                    if j not in i and j != "entries":
                         i[j] = toCopy[j]
                 itemByNames[getName(i)] = i
             else:

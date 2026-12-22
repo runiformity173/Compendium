@@ -133,7 +133,7 @@ function loadFilters() {
         const pill = document.createElement("span");
         pill.classList = "badge rounded-pill text-bg-primary filter-pill cursor-pointer";
         let label = "More...";
-        if (!filtersExpanded && !DATATYPE.filterOptions.map((o,i)=>(i > 4 && selectedFilters[o.name].length)).some(Boolean)) {
+        if (!filtersExpanded && !DATATYPE.filterOptions.map((o,i)=>(i >= DATATYPE.filterOptions.findIndex(o=>o.name == DATATYPE.firstAdvancedFilter) && selectedFilters[o.name].length)).some(Boolean)) {
             pill.classList.remove("text-bg-primary");
             pill.classList.add("text-bg-secondary");
             // label += "None";
