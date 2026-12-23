@@ -253,15 +253,18 @@ function parseEntry(entry,avoidTitle=false) {
     if (entry?.name && entry?.type != "inset" && !avoidTitle) {
         final += `<strong><em>${entry.name}.</em></strong> `;
     }
-    if (entry?.type == "entries" || entry?.type == "item") {
+    if (entry?.type == "entries" || entry?.type == "item" || entry?.type == "itemSub") {
         for (const subEntry of (entry.entries || [entry.entry])) {
             final += parseEntry(subEntry);
         }
     }
-    if (entry?.type == "list") {
+    else if (entry?.type == "list") {
         if (entry?.style == "list-hang-notitle") {
             for (const item of entry.items) {
-                final += `<p class="hanging-indent">${item.name ? item.name + ". " : ""}${parseEntry(item,true)}</p>`;
+                if (item.type == "itemSub")
+                    final += `<p class="hanging-indent">${item.name ? "<em>"+item.name+"</em>" + ". " : ""}${parseEntry(item,true)}</p>`;
+                else
+                    final += `<p class="hanging-indent">${item.name ? item.name + ". " : ""}${parseEntry(item,true)}</p>`;
             }
         } else {
             final += "<ul>";
@@ -269,12 +272,12 @@ function parseEntry(entry,avoidTitle=false) {
                 final += `<li>${parseEntry(item)}</li>`;
             }
             final += "</ul>";
+        }
     }
-    }
-    if (entry?.type == "table") {
+    else if (entry?.type == "table") {
         return loadTable(entry);
     }
-    if (entry?.type == "inset") {
+    else if (entry?.type == "inset") {
         final += "<div class='inset-block'>"
         final += `<strong class='inset-block-title'>${entry.name}</strong><br>`;
         for (const subEntry of entry.entries) {
