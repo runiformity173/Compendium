@@ -21,7 +21,7 @@ html, body {
 * {
   box-sizing: border-box;
 }
-.item-display h3 {
+.item-display h3, .item-display h4 {
   margin-top: 0;
   font-family: "MrEaves";
   color: #58180D;
@@ -29,6 +29,10 @@ html, body {
   + p {
     margin-bottom: 0.5rem;
   }
+}
+.item-display h4 {
+  border-bottom: 1px solid currentColor;
+  margin-bottom: -1px;
 }
 .item-display strong {
   letter-spacing: -0.02em;

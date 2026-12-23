@@ -60,6 +60,8 @@ function parseStrings(str) {
                 final = `<a href='https://runiformity173.github.io/Compendium/view/?item#${encodedName}' target='_blank'>${final}</a>`
             } else if (match.includes("@i ")) {
                 final = `<i>${final}</i>`;
+            } else if (match in attackMatches) {
+                final = attackMatches[match];
             } else if (match.includes("@b ")) {
                 final = `<b>${final}</b>`;
             } else if (match.includes("@dc ")) {
@@ -70,6 +72,8 @@ function parseStrings(str) {
                 final = final + "%";
             } else if (match.includes("@filter ")) {
                 final = final.split("|")[0];
+            } else if (match.includes("@hit ")) {
+                final = "+"+final.split("|")[0]+" to hit";
             } else {
                 const splat = match.split("|");
                 if (splat.length == 3) {

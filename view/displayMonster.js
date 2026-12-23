@@ -71,17 +71,54 @@ const attackMatches = {
     "{@h}":"<em>Hit:</em> ",
     "{@m}":"<em>Miss:</em> ",
     "{@hom}":"<em>Hit or Miss:</em> ",
+    "{@recharge 5}":"(Recharge 5–6)",
     "{@recharge}":"(Recharge 6)",
     "{@actSaveFail}":"<em>Failure:</em>",
     "{@actSaveSuccess}":"<em>Success:</em>",
     "{@actSaveSuccessOrFail}":"<em>Failure or Success:</em>",
     "{@actTrigger}":"<em>Trigger:</em>",
     "{@actResponse}":"<em>Response:</em>",
+    "{@actSaveFail 1}":"<em>First Failure:</em>",
+    "{@actSaveFail 2}":"<em>Second Failure:</em>",
+    "{@actSaveFail 3}":"<em>Third Failure:</em>",
+}
+function parseMonsterStrings(string) {
+	for (const [k,v] of Object.entries(attackMatches)) {
+		if (string.includes(k)) string = string.replaceAll(k,v);
+	}
+	return parseStrings(string);
+}
+function parseSection(section,header) {
+	if (!section) return "";
+	let body = header || "";
+	for (const entry of section) {
+		entry.type = "entries";
+        const parsedEntry = parseEntry(entry);
+        body += entry?.type == "table" ? parsedEntry : `<div><p>${parsedEntry}</p></div>`;
+		delete entry["type"];
+    }
+	return body
 }
 function getMonsterHTML(monster) {
 	let headerString = "";
 	let body = "";
-	return parseStrings(`
+	body += parseSection(monster.trait,"<h4>Traits</h4>");
+	body += parseSection(monster.action,"<h4>Actions</h4>");
+	body += parseSection(monster.bonus,"<h4>Bonus Actions</h4>");
+	body += parseSection(monster.reaction,"<h4>Reactions</h4>");
+	if (monster.legendary) {
+		let legendaryActionHeader = "<h4>Legendary Actions</h4><p><em>";
+		if (monster.legendaryHeader) {
+			legendaryActionHeader += parseSection(monster.legendaryHeader,null);
+		} else {
+			legendaryActionHeader += "Legendary Action Uses: ";
+			legendaryActionHeader += monster.legendaryActions || 3;
+			if (monster.legendaryActionsLayer)
+				legendaryActionHeader += " (" + monster.legendaryActionsLayer + " in lair)";
+		}
+		body += parseSection(monster.legendary,legendaryActionHeader+"</em></p>");
+	}
+	return parseMonsterStrings(`
     <div class="item-source" title="${DATATYPE.sourceDict[monster.source]}"><h3>${monster.source}</h3></div>
     <h3>${monster.name}</h3>
     ${headerString ? "<p><em>"+headerString+"</em></p>":""}
