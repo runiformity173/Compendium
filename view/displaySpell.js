@@ -250,12 +250,23 @@ function parseEntry(entry,avoidTitle=false) {
         return entry;
     }
     let final = "";
-    if (entry?.name && entry?.type != "inset" && !avoidTitle) {
+    if (entry?.name && entry?.type != "inset" && entry?.type != "entries" && !avoidTitle) {
         final += `<strong><em>${entry.name}.</em></strong> `;
     }
     if (entry?.type == "entries" || entry?.type == "item" || entry?.type == "itemSub") {
+        let firstEntry = true;
         for (const subEntry of (entry.entries || [entry.entry])) {
-            final += parseEntry(subEntry);
+            if (firstEntry) {
+                if (entry.type == "entries") final += `<strong><em>${entry.name}.</em></strong> `;
+                final += parseEntry(subEntry);
+                firstEntry = false;
+            }
+            else {
+                if (entry.type != "itemSub") final += "<p>";
+                else final += "<br>";
+                final += parseEntry(subEntry);
+                if (entry.type != "itemSub") final += "</p>";
+            }
         }
     }
     else if (entry?.type == "list") {
