@@ -105,5 +105,7 @@ function getItemHTML(tempItem) {
         tempString = tempString.replaceAll(match[0],substitute);
         match = itemEntryPropertyRegex.exec(tempString);
     }
-    return parseStrings(tempString);
+    tempString = parseStrings(tempString);
+    if (tempString.includes("@")) tempString = parseMonsterStrings(tempString);
+    return tempString;
 }
