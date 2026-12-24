@@ -75,7 +75,7 @@ function parseStrings(str) {
             } else if (match.includes("@hit ")) {
                 final = "+"+final.split("|")[0]+" to hit";
             } else {
-                const splat = match.split("|");
+                const splat = match.split(/\|+/g);
                 if (splat.length == 3) {
                     final = splat[splat.length-1].replace(/[{}]/g,"").trim();
                 }
