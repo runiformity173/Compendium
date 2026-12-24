@@ -296,6 +296,7 @@ function parseEntry(entry,avoidTitle=false) {
         }
         final += "</div>";
     }
+    final = final.replaceAll(/(:\.)|(:<\/em>.)/g,":");
     return final;
 }
 function getSpellHTML(spell) {
