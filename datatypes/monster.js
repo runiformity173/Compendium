@@ -10,7 +10,7 @@ function getMonsterByName(name,list=monsters) {
     if (name.includes("--") && list==monsters) {
         const monsterSource = name.split("--")[1].toLowerCase();
         for (const monster of list) {
-            if (monster.name.toLowerCase() == monsterName && monsterSource == monster.source.toLowerCase()) {
+            if (monster.name.toLowerCase().replaceAll("-"," ") == monsterName && monsterSource == monster.source.toLowerCase()) {
                 return monster;
             }
         }

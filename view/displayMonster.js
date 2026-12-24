@@ -47,6 +47,21 @@ function parseAlignment(alignment) {
         return temp;
     }
 }
+function evaluateMonsterCopies(monster) {
+    if (monster?._copy) {
+        const mod = monster._copy._mod;
+        let otherMonster = evaluateMonsterCopies(structuredClone(getMonsterByName(monster._copy.name.replaceAll(" ","-")+"--"+monster._copy.source)));
+        monster = {
+            ...otherMonster,
+            ...monster,
+        };
+        if (monster.entries && mod?.entries) {
+            // removeArray, insertArr, replaceArr (regex...)
+			console.error("Unimplemented copy modifier:",mod);
+        }
+    }
+    return monster;
+}
 function getAbilityScoreModifier(as) {
     const final = Math.floor(as/2)-5;
     return (final<0?"":"+")+final;
@@ -81,6 +96,8 @@ const attackMatches = {
     "{@actSaveFail 1}":"<em>First Failure:</em>",
     "{@actSaveFail 2}":"<em>Second Failure:</em>",
     "{@actSaveFail 3}":"<em>Third Failure:</em>",
+    "summonSpellLevel":"the spell's level",
+	"{@hitYourSpellAttack}":"your spell attack modifier",
 }
 function parseMonsterStrings(string) {
 	for (const [k,v] of Object.entries(attackMatches)) {
@@ -99,7 +116,8 @@ function parseSection(section,header) {
     }
 	return body
 }
-function getMonsterHTML(monster) {
+function getMonsterHTML(tempMonster) {
+	const monster = evaluateMonsterCopies(tempMonster);
 	let headerString = "";
 	let body = "";
 	body += parseSection(monster.trait,"<h4>Traits</h4>");
