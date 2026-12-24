@@ -98,6 +98,7 @@ const attackMatches = {
     "{@actSaveFail 3}":"<em>Third Failure:</em>",
     "summonSpellLevel":"the spell's level",
 	"{@hitYourSpellAttack}":"your spell attack modifier",
+	"{@dcYourSpellSave}":"your spell save DC",
 }
 function parseMonsterStrings(string) {
 	for (const [k,v] of Object.entries(attackMatches)) {
