@@ -67,6 +67,20 @@ function getAbilityScoreModifier(as) {
     return (final<0?"":"+")+final;
 }
 const crToProfBonusMap = {"0":2,"1":2,"2":2,"3":2,"4":2,"5":3,"6":3,"7":3,"8":3,"9":4,"10":4,"11":4,"12":4,"13":5,"14":5,"15":5,"16":5,"17":6,"18":6,"19":6,"20":6,"21":7,"22":7,"23":7,"24":7,"25":8,"26":8,"27":8,"28":8,"29":9,"30":9,"1/8":2,"1/4":2,"1/2":2};
+function parseHeader(monster) {
+    let header = listFormat(monster.size.map(o=>sizeMap[o]),"or");
+    if (monster.type?.type?.choose) {
+        header += " " + listFormat(monster.type.type.choose,"or") + " (Your Choice)";
+    } else if (monster.type?.tags) {
+        header += " " + monster.type.type + ` (${monster.type.tags.join(", ")})`
+    } else if (monster.type) {
+        header += " " + monster.type;
+    } else {console.log(getNameForMonster(monster));}
+    if (monster.alignment) {
+        header += ", " + parseAlignment(monster.alignment);
+    }
+    return capitalize(header);
+}
 const attackMatches = {
     "{@atk mw}":"<em>Melee Weapon Attack:</em> ",
     "{@atk rw}":"<em>Ranged Weapon Attack:</em> ",
@@ -119,7 +133,7 @@ function parseSection(section,header) {
 }
 function getMonsterHTML(tempMonster) {
 	const monster = evaluateMonsterCopies(tempMonster);
-	let headerString = "";
+	let headerString = parseHeader(monster);
 	let body = "";
 	body += parseSection(monster.trait,"<h4>Traits</h4>");
 	body += parseSection(monster.action,"<h4>Actions</h4>");
