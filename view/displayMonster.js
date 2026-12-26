@@ -8,6 +8,9 @@ const sizeMap = {
     "HG":"Huge or Gargantuan",
     "G":"Gargantuan",
 }
+const specialTypePlurals = {
+    "undead": "undead",
+}
 const alignmentMap = {
     "LG":"lawful good",
     "NG":"neutral good",
@@ -36,6 +39,7 @@ function parseAlignment(alignment) {
         for (let i = 0;i < alignment.length;i++) {
             let temp = `${alignmentMap[alignment[i].alignment.join("")]}`;
             if (alignment[i].chance) temp += ` (${alignment[i].chance}%)`
+            if (alignment[i].note) temp += ` (${alignment[i].note})`;
             final.push(temp);
         }
         return listFormat(final,"or");
@@ -63,13 +67,21 @@ function getAbilityScoreModifier(as) {
 const crToProfBonusMap = {"0":2,"1":2,"2":2,"3":2,"4":2,"5":3,"6":3,"7":3,"8":3,"9":4,"10":4,"11":4,"12":4,"13":5,"14":5,"15":5,"16":5,"17":6,"18":6,"19":6,"20":6,"21":7,"22":7,"23":7,"24":7,"25":8,"26":8,"27":8,"28":8,"29":9,"30":9,"1/8":2,"1/4":2,"1/2":2};
 function parseHeader(monster) {
     let header = listFormat(monster.size.map(o=>sizeMap[o]),"or");
-    if (monster.type?.type?.choose) {
-        header += " " + listFormat(monster.type.type.choose,"or") + " (Your Choice)";
-    } else if (monster.type?.tags) {
-        header += " " + monster.type.type + ` (${monster.type.tags.map(o=>o.prefix?o.prefix + " " + o.tag:o).join(", ")})`
-    } else if (monster.type) {
-        header += " " + (monster.type.type || monster.type);
-    } else {console.error("Monster without type:",getNameForMonster(monster));}
+    if (monster.type) {
+        if (monster.type?.swarmSize) {
+            header += " swarm of "+sizeMap[monster.type.swarmSize];
+            header += " " + (monster.type.type in specialTypePlurals ? specialTypePlurals[monster.type.type] : monster.type.type + "s");
+        } else if (monster.type?.type?.choose) {
+            header += " " + listFormat(monster.type.type.choose,"or") + " (Your Choice)";
+        } else if (monster.type) {
+            header += " " + (monster.type.type || monster.type);
+        }
+        if (monster.type?.tags) {
+            header += ` (${monster.type.tags.map(o=>o.prefix && !o.prefixHidden?o.prefix + " " + o.tag:o).join(", ")})`
+        }
+    } else {
+        console.error("Monster without type:",getNameForMonster(monster));
+    }
     if (monster.alignment) {
         header += ", " + parseAlignment(monster.alignment);
     }
@@ -79,13 +91,14 @@ function parseAC(monster) {
     let final = "";
     for (const i of monster.ac || "") {
         if (i.ac) {
-            if (i.from) {
-                final += `${i.ac} (${i.from.join(", ")})`
-            } else if (i.condition) {
+            if (i.condition) {
                 let str = `${i.ac} ${i.condition}`;
-                if (i.braces) str = " ("+str+")";
-                else str = ", " + str;
+                if (i.from) str = `${i.ac} (${i.from.join(", ")}) ${i.condition}`;
+                else if (i.braces) str = " ("+str+")";
+                if (final && !i.braces) str = ", " + str;
                 final += str;
+            } else if (i.from) {
+                final += `${i.ac} (${i.from.join(", ")})`
             } else {
                 console.error("Unable to parse AC object:",i);
             }
@@ -113,14 +126,23 @@ function parseHP(monster) {
     }
     return "<b>HP</b> " + (final || "\u2014") + "<br>";
 }
-function getSpeedArray(monster) {
-    
-}
 function parseSpeed(monster) {
     let final = [];
     for (const [speed, val] of Object.entries(monster.speed || {})) {
         let str = "";
-        if (speed == "canHover" || speed == "alternate" || speed == "choose") {
+        if (speed == "alternate") {
+            for (const [speed,vals] of Object.entries(val)) {
+                for (const c of vals) {
+                    if (c.condition) {
+                        final.push((speed == "walk" ? "" : capitalize(speed)+" ") + c.number + " ft. " + c.condition);
+                    } else (console.error("Unable to parse alternate speeds for ",getNameForMonster(monster)));
+                }
+            }
+            continue;
+        } else if (speed == "choose") {
+            final.push(capitalize(listFormat(val.from,"or")) + " " + val.amount + " ft. (DM's choice)");
+            continue;
+        } else if (speed == "canHover") {
             continue;
         } else if (speed != "walk") {
             str += capitalize(speed) + " ";
@@ -131,18 +153,6 @@ function parseSpeed(monster) {
             str += val + " ft.";
         }
         final.push(str);
-    }
-    if (monster.speed?.choose) {
-        final.push(capitalize(listFormat(monster.speed.choose.from,"or")) + " " + monster.speed.choose.amount + " ft. (DM's choice)");
-    }
-    if (monster.speed?.alternate) {
-        for (const [speed,val] of Object.entries(monster.speed.alternate)) {
-            for (const c of val) {
-                if (c.condition) {
-                    final.push((speed == "walk" ? "" : capitalize(speed)+" ") + c.number + " ft. " + c.condition);
-                } else (console.error("Unable to parse alternate speeds for ",getNameForMonster(monster)));
-            }
-        }
     }
     return "<b>Speed</b> " + (final.join(", ") || "\u2014") + "<br>";
 }
