@@ -77,7 +77,7 @@ function parseHeader(monster) {
             header += " " + (monster.type.type || monster.type);
         }
         if (monster.type?.tags) {
-            header += ` (${monster.type.tags.map(o=>o.prefix && !o.prefixHidden?o.prefix + " " + o.tag:o).join(", ")})`
+            header += ` (${monster.type.tags.map(o=>o.prefix && !o.prefixHidden?o.prefix + " " + o.tag:(o.tag || o)).join(", ")})`
         }
     } else {
         console.error("Monster without type:",getNameForMonster(monster));
