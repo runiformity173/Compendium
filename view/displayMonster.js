@@ -156,6 +156,11 @@ function parseSpeed(monster) {
     }
     return "<b>Speed</b> " + (final.join(", ") || "\u2014") + "<br>";
 }
+function parseInitiative(monster) {
+    if (!monster.dex) return "\u2014";
+    let bonus = getAbilityScoreModifier(monster.dex + (monster.initiative?.proficiency || 0) * 2 * monster.pb);
+    return `<b>Initiative</b> ${bonus} (${eval(10+bonus)})`;
+}
 const attackMatches = {
     "{@atk mw}":"<em>Melee Weapon Attack:</em> ",
     "{@atk rw}":"<em>Ranged Weapon Attack:</em> ",
@@ -212,11 +217,13 @@ function parseSection(section,header) {
 }
 function getMonsterHTML(tempMonster) {
 	const monster = evaluateMonsterCopies(tempMonster);
-    monster.pb = crToProfBonusMap[monster.cr] || 0;
+    monster.pb = crToProfBonusMap[monster.cr?.cr || monster.cr] || 0;
 	let headerString = parseHeader(monster);
 	let body = "";
-    body += "<p>";
-    body += parseAC(monster);
+    body += `<div class="d-flex justify-content-start gap-2 align-items-top text-start">
+        <p class="mt-0 flex-fill">${parseAC(monster)}</p>
+        <p class="mt-0 flex-fill">${parseInitiative(monster)}</p></div>`;
+    body += "<p class='mt-0'>";
     body += parseHP(monster);
     body += parseSpeed(monster);
     body += "</p>";
@@ -239,8 +246,7 @@ function getMonsterHTML(tempMonster) {
 	return parseMonsterStrings(`
     <div class="item-source" title="${DATATYPE.sourceDict[monster.source]}"><h3>${monster.source}</h3></div>
     <h3>${monster.name}</h3>
-    ${headerString ? "<p><em>"+headerString+"</em></p>":""}
-    <span></span>
+    ${headerString ? "<p class='mt-1'><em>"+headerString+"</em></p>":""}
     ${body}
     `);
 }
