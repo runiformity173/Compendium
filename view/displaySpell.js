@@ -58,6 +58,8 @@ function parseStrings(str) {
                 final = `<a href='https://runiformity173.github.io/Compendium/view/?spell#${encodedName}' target='_blank'>${final}</a>`
             } else if (match.includes("@item") && getItemByName(searchableName)) {
                 final = `<a href='https://runiformity173.github.io/Compendium/view/?item#${encodedName}' target='_blank'>${final}</a>`
+            } else if (match.includes("@feat") && getFeatByName(searchableName)) {
+                final = `<a href='https://runiformity173.github.io/Compendium/view/?feat#${encodedName}' target='_blank'>${final}</a>`
             } else if (match.includes("@i ")) {
                 final = `<i>${final}</i>`;
             } else if (match in attackMatches) {

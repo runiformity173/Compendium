@@ -82,7 +82,7 @@ function parsePrereqs(prereqs, fullVersion=false) {
             out.push(["Spellcasting", "Spellcasting Feature"][shortFull]);
         }
         if (prereq.feat) {
-            out.push(capitalize((shortFull && prereq.feat[0].split("|")[2]) || prereq.feat[0].split("|")[0]));
+            out.push(capitalize((shortFull && `{@feat ${prereq.feat[0]}}`) || prereq.feat[0].split("|")[0]));
         }
         if (prereq.ability) {
             const abilityArr = [];
