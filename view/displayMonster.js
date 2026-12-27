@@ -244,8 +244,10 @@ function getMonsterHTML(tempMonster) {
 		body += parseSection(monster.legendary,legendaryActionHeader+"</em></p>");
 	}
 	return parseMonsterStrings(`
-    <div class="item-source" title="${DATATYPE.sourceDict[monster.source]}"><h3>${monster.source}</h3></div>
-    <h3>${monster.name}</h3>
+    <div class="d-flex"> 
+        <div class="flex-grow-1"><h3>${monster.name}</h3></div>
+        <div class="item-source" title="${DATATYPE.sourceDict[monster.source]}"><h3>${monster.source}</h3></div>
+    </div>
     ${headerString ? "<p class='mt-1'><em>"+headerString+"</em></p>":""}
     ${body}
     `);

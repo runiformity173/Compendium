@@ -85,8 +85,10 @@ function getItemHTML(tempItem) {
         }
     }
     let tempString = `
-    <div class="item-source" title="${DATATYPE.sourceDict[item.source]}"><h3>${item.source}</h3></div>
-    <h3>${item.name}</h3>
+    <div class="d-flex"> 
+        <div class="flex-grow-1"><h3>${item.name}</h3></div>
+        <div class="item-source" title="${DATATYPE.sourceDict[item.source]}"><h3>${item.source}</h3></div>
+    </div>
     ${headerString ? "<p><em>"+headerString+"</em></p>":""}
     <span></span>
     ${body}`;

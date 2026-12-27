@@ -187,8 +187,10 @@ function getFeatHTML(feat) {
         headerString += " (" + prereqString + ")"
     }
     return parseStrings(`
-    <div class="item-source" title="${DATATYPE.sourceDict[feat.source]}"><h3>${feat.source}</h3></div>
-    <h3>${feat.name}</h3>
+    <div class="d-flex"> 
+        <div class="flex-grow-1"><h3>${feat.name}</h3></div>
+        <div class="item-source" title="${DATATYPE.sourceDict[feat.source]}"><h3>${feat.source}</h3></div>
+    </div>
     ${headerString ? "<p><em>"+headerString+"</em></p>":""}
     <span></span>
     ${body}

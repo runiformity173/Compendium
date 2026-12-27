@@ -83,11 +83,6 @@ html, body {
     background-color: rgb(248, 239, 216);
   }
 }
-.item-display .item-source {
-  position: absolute;
-  right:20px;
-  top:20px;
-}
 .item-display .inset-block {
   /* border: 2px #58180D solid; */
   box-shadow: 0 0 3px 2px var(--bs-dark);
