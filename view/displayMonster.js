@@ -161,6 +161,67 @@ function parseInitiative(monster) {
     let bonus = getAbilityScoreModifier(monster.dex + (monster.initiative?.proficiency || 0) * 2 * monster.pb);
     return `<b>Initiative</b> ${bonus} (${eval(10+bonus)})`;
 }
+const spellcastingFrequencyMap = {
+    "1":"1/{freq}:",
+    "1e":"1/{freq} Each:",
+    "2":"2/{freq}:",
+    "2e":"2/{freq} Each:",
+    "3":"3/{freq}:",
+    "3e":"3/{freq} Each:",
+    "daily":"Day",
+    "rest":"Rest",
+    "restLong":"Long Rest",
+};
+function evaluateSpellcasting(monster) {
+    for (const spells of monster.spellcasting || []) {
+        for (const hidden of spells.hidden || []) delete spells[hidden];
+        if (!spells.displayAs) spells.displayAs = "trait";
+        monster[spells.displayAs] = monster[spells.displayAs] || [];
+        monster[spells.displayAs].push({
+            name: spells.name,
+            entries: [],
+        });
+        if (spells.headerEntries) monster[spells.displayAs].at(-1).entries.push(...spells.headerEntries);
+        const entries = [];
+        if (spells.will) {
+            const e = spells.will.filter(o=>!o.hidden).join(", ");
+            if (e) {
+                entries.push({
+                    type: "item",
+                    name: "At Will:",
+                    entry: e,
+                });
+            }
+        }
+        for (const freq of ["daily","rest","restLong"]) {
+            for (const [key, val] of Object.entries(spells[freq] || {})) {
+                entries.push({
+                    type: "item",
+                    name: spellcastingFrequencyMap[key].replaceAll("{freq}",spellcastingFrequencyMap[freq]),
+                    entry: val.filter(o=>!o.hidden).join(", "),
+                });
+            }
+        }
+        if (spells.spells) {
+            for (let i = 0; i < 10; i++) {
+                const val = spells.spells[i];
+                if (val) {
+                    entries.push({
+                        type: "item",
+                        name: i?`Level ${i}${val.slots ? " (" + val.slots + " slots)" : ""}:`:"Cantrips (at will):",
+                        entry: val.spells.filter(o=>!o.hidden).join(", "),
+                    });
+                }
+            }
+        }
+        monster[spells.displayAs].at(-1).entries.push({
+            type: "list",
+            style: "list-hang-notitle",
+            items: entries,
+        });
+        if (spells.footerEntries) monster[spells.displayAs].at(-1).entries.push(...spells.footerEntries);
+    }
+}
 const attackMatches = {
     "{@atk mw}":"<em>Melee Weapon Attack:</em> ",
     "{@atk rw}":"<em>Ranged Weapon Attack:</em> ",
@@ -216,7 +277,8 @@ function parseSection(section,header) {
 	return body
 }
 function getMonsterHTML(tempMonster) {
-	const monster = evaluateMonsterCopies(tempMonster);
+	const monster = evaluateMonsterCopies(structuredClone(tempMonster));
+    evaluateSpellcasting(monster);
     monster.pb = crToProfBonusMap[monster.cr?.cr || monster.cr] || 0;
 	let headerString = parseHeader(monster);
 	let body = "";
