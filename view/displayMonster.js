@@ -65,6 +65,7 @@ function getAbilityScoreModifier(as) {
     return (final<0?"":"+")+final;
 }
 const crToProfBonusMap = {"0":2,"1":2,"2":2,"3":2,"4":2,"5":3,"6":3,"7":3,"8":3,"9":4,"10":4,"11":4,"12":4,"13":5,"14":5,"15":5,"16":5,"17":6,"18":6,"19":6,"20":6,"21":7,"22":7,"23":7,"24":7,"25":8,"26":8,"27":8,"28":8,"29":9,"30":9,"1/8":2,"1/4":2,"1/2":2};
+const crToXPMap = {"0":10,"1/8":25,"1/4":50,"1/2":100,"1":200,"2":450,"3":700,"4":1100,"5":1800,"6":2300,"7":2900,"8":3900,"9":5000,"10":5900,"11":7200,"12":8400,"13":10000,"14":11500,"15":13000,"16":15000,"17":18000,"18":20000,"19":22000,"20":25000,"21":33000,"22":41000,"23":50000,"24":62000,"25":75000,"26":90000,"27":105000,"28":120000,"29":135000,"30":155000};
 function parseHeader(monster) {
     let header = listFormat(monster.size.map(o=>sizeMap[o]),"or");
     if (monster.type) {
@@ -291,6 +292,27 @@ function parseSenses(monster) {
 function parseLanguages(monster) {
     return `<b>Languages</b> ${(monster.languages || ["None"]).join(", ")}<br>`;
 }
+function parseCR(monster) {
+    let cr = "";
+    let xp = [0];
+    if (!monster.cr) {cr = "None";}
+    else if (monster.cr === monster.cr+"") {
+        cr = monster.cr;
+        xp = [numberFormat(crToXPMap[cr])];
+    } else {
+        if (monster.cr.cr) cr = monster.cr.cr;
+        if ("xp" in monster.cr) xp = [numberFormat(monster.cr.xp)];
+        else xp = [numberFormat(crToXPMap[cr])];
+        if (monster.cr.xpLair) xp.push("or " + numberFormat(monster.cr.xpLair) + " in lair");
+        if (monster.cr.coven) xp.push("or " + numberFormat(crToXPMap[monster.cr.coven]) + " when part of a coven");
+        if (monster.cr.lair) {
+            xp.push("or " + numberFormat(crToXPMap[monster.cr.lair]) + " in lair");
+            cr += ", or " + monster.cr.lair + " in lair";
+        }
+
+    }
+    return `<b>CR</b> ${cr} (XP ${xp.join(", ")}; PB ${monster.pb >= 0 ? "+" + monster.pb : monster.pb})<br>`;
+}
 const spellcastingFrequencyMap = {
     "1":"1/{freq}:",
     "1e":"1/{freq} Each:",
@@ -427,6 +449,7 @@ function getMonsterHTML(tempMonster) {
     body += parseGear(monster);
     body += parseSenses(monster);
     body += parseLanguages(monster);
+    body += parseCR(monster);
     body += "</p>";
 	body += parseSection(monster.trait,"<h4>Traits</h4>");
 	body += parseSection(monster.action,"<h4>Actions</h4>");

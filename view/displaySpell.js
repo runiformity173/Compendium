@@ -181,6 +181,16 @@ function capitalize(string) {
         (o[0] || "").toUpperCase() + o.slice(1)
     )).join("").replaceAll("(S)","(s)");
 }
+function numberFormat(num) {
+    let final = [];
+    num = String(num || 0);
+    while (num.length > 3) {
+        final.unshift(num.slice(-3));
+        num = num.slice(0,-3);
+    }
+    if (num) final.unshift(num);
+    return final.join(",");
+}
 function parseTime(times, ritual=false) {
     const results = [];
     for (const time of times) {
