@@ -281,6 +281,9 @@ function parseSenses(monster) {
     if (monster.wis || monster.skill?.perception) senses.push("Passive Perception "+eval(10+(monster.skill?.perception || getAbilityScoreModifier(monster.wis))));
     return "<b>Senses</b> " + capitalize(senses.join(", ")) + "<br>";
 }
+function parseLanguages(monster) {
+    return `<b>Languages</b> ${(monster.languages || ["None"]).join(", ")}<br>`;
+}
 const spellcastingFrequencyMap = {
     "1":"1/{freq}:",
     "1e":"1/{freq} Each:",
@@ -416,7 +419,7 @@ function getMonsterHTML(tempMonster) {
     body += parseImmunes(monster);
     body += parseGear(monster);
     body += parseSenses(monster);
-    body += `<b>Languages</b> ${(monster.languages || ["None"]).join(", ")}<br>`;
+    body += parseLanguages(monster);
     body += "</p>";
 	body += parseSection(monster.trait,"<h4>Traits</h4>");
 	body += parseSection(monster.action,"<h4>Actions</h4>");
