@@ -243,6 +243,7 @@ function parseResistsAndImmunes(monster,key) {
             final.push(resist.special);
         } else {
             let str = capitalize(listFormat(resist[key]));
+            if (str.includes("bject]")) str = parseResistsAndImmunes(resist,key);
             if (resist.preNote) str = resist.preNote + " " + str;
             if (resist.note) str = str + " " + resist.note;
             final.push(str);
