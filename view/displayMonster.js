@@ -376,8 +376,8 @@ function getMonsterHTML(tempMonster) {
 		} else {
 			legendaryActionHeader += "Legendary Action Uses: ";
 			legendaryActionHeader += monster.legendaryActions || 3;
-			if (monster.legendaryActionsLayer)
-				legendaryActionHeader += " (" + monster.legendaryActionsLayer + " in lair)";
+			if (monster.legendaryActionsLair)
+				legendaryActionHeader += " (" + monster.legendaryActionsLair + " in lair)";
 		}
 		body += parseSection(monster.legendary,legendaryActionHeader+"</em></p>");
 	}
