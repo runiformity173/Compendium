@@ -176,8 +176,8 @@ function listFormat(elements, connector="and") {
 }
 function capitalize(string) {
     if (!string) return string;
-    return string.split(/((?<=[\(\s])|(?=[\(\)\s]))/).map(o=>(
-        ["a","an","the","or","by","and","at","for","in","of","on","to","up","with","so","nor","yet"].includes(o.toLowerCase()) ? o :
+    return string.split(/((?<=[\(\s\.])|(?=[\(\)\s\.]))/).map(o=>(
+        ["a","an","the","or","by","and","at","for","in","of","on","to","up","with","so","nor","yet","ft"].includes(o.toLowerCase()) ? o :
         (o[0] || "").toUpperCase() + o.slice(1)
     )).join("").replaceAll("(S)","(s)");
 }

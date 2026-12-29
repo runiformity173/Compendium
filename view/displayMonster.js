@@ -262,6 +262,12 @@ function parseImmunes(monster) {
     if (monster.conditionImmune) final.push(parseResistsAndImmunes(monster,"conditionImmune"));
     return "<b>Immunities</b> " + final.join("; ") + "<br>";
 }
+function parseSenses(monster) {
+    if (!monster.senses && !monster.skill?.perception && !monster.wis) return "";
+    const senses = Array.from(monster.senses);
+    if (monster.wis || monster.skill?.perception) senses.push("Passive Perception "+eval(10+(monster.skill?.perception || getAbilityScoreModifier(monster.wis))));
+    return "<b>Senses</b> " + capitalize(senses.join(", ")) + "<br>";
+}
 const spellcastingFrequencyMap = {
     "1":"1/{freq}:",
     "1e":"1/{freq} Each:",
@@ -395,6 +401,7 @@ function getMonsterHTML(tempMonster) {
     body += parseSkills(monster);
     body += parseResists(monster);
     body += parseImmunes(monster);
+    body += parseSenses(monster);
     body += "</p>";
 	body += parseSection(monster.trait,"<h4>Traits</h4>");
 	body += parseSection(monster.action,"<h4>Actions</h4>");
