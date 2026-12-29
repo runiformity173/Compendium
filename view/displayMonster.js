@@ -231,7 +231,36 @@ function parseSkills(monster) {
             console.error("Unable to parse skills for monster:",getNameForMonster(monster));
         }
     }
-    return `<b>Skills</b> ${final.join(", ")}`
+    return `<b>Skills</b> ${final.join(", ")}<br>`
+}
+function parseResistsAndImmunes(monster,key) {
+    const final = [];
+    const normal = [];
+    for (const resist of monster[key]) {
+        if (typeof resist === "string") {
+            normal.push(capitalize(resist));
+        } else if (resist.special) {
+            final.push(resist.special);
+        } else {
+            let str = capitalize(listFormat(resist[key]));
+            if (resist.preNote) str = resist.preNote + " " + str;
+            if (resist.note) str = str + " " + resist.note;
+            final.push(str);
+        }
+    }
+    if (normal.length) final.unshift(normal.join(", "));
+    return final.join("; ");
+}
+function parseResists(monster) {
+    if (!monster.resist) return "";
+    return "<b>Resistances</b> " + parseResistsAndImmunes(monster,"resist") + "<br>";
+}
+function parseImmunes(monster) {
+    if (!monster.immune && !monster.conditionImmune) return "";
+    const final = [];
+    if (monster.immune) final.push(parseResistsAndImmunes(monster,"immune"));
+    if (monster.conditionImmune) final.push(parseResistsAndImmunes(monster,"conditionImmune"));
+    return "<b>Immunities</b> " + final.join("; ") + "<br>";
 }
 const spellcastingFrequencyMap = {
     "1":"1/{freq}:",
@@ -364,6 +393,8 @@ function getMonsterHTML(tempMonster) {
 	body += parseAbilityScores(monster);
     body += "<p>";
     body += parseSkills(monster);
+    body += parseResists(monster);
+    body += parseImmunes(monster);
     body += "</p>";
 	body += parseSection(monster.trait,"<h4>Traits</h4>");
 	body += parseSection(monster.action,"<h4>Actions</h4>");
