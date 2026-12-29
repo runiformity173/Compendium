@@ -467,6 +467,15 @@ function getMonsterHTML(tempMonster) {
 		}
 		body += parseSection(monster.legendary,legendaryActionHeader+"</em></p>");
 	}
+    if (monster.mythic) {
+		let mythicActionHeader = "<h4>Mythic Actions</h4><p>";
+		if (monster.mythicHeader) {
+			mythicActionHeader += parseSection(monster.mythicHeader,null);
+		} else {
+			console.error("Mythic monster without mythic header:",getNameForMonster(monster));
+		}
+		body += parseSection(monster.mythic,mythicActionHeader+"</p>");
+	}
 	return parseMonsterStrings(`
     <div class="d-flex"> 
         <div class="flex-grow-1"><h3>${monster.name}</h3></div>
