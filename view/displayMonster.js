@@ -253,6 +253,10 @@ function parseResistsAndImmunes(monster,key) {
     if (normal.length) final.unshift(normal.join(", "));
     return final.join("; ");
 }
+function parseVulnerables(monster) {
+    if (!monster.vulnerable) return "";
+    return "<b>Vulnerabilities</b> " + parseResistsAndImmunes(monster,"vulnerable") + "<br>";
+}
 function parseResists(monster) {
     if (!monster.resist) return "";
     return "<b>Resistances</b> " + parseResistsAndImmunes(monster,"resist") + "<br>";
@@ -444,6 +448,7 @@ function getMonsterHTML(tempMonster) {
 	body += parseAbilityScores(monster);
     body += "<p>";
     body += parseSkills(monster);
+    body += parseVulnerables(monster);
     body += parseResists(monster);
     body += parseImmunes(monster);
     body += parseGear(monster);
