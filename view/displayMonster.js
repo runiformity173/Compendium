@@ -117,7 +117,7 @@ function parseHP(monster) {
         final = monster.hp.special;
     } else if (monster.hp?.average) {
         final = monster.hp.average;
-        if (monster.hp.formula) {
+        if (monster.hp.formula && monster.hp.formula.slice(-2) != "d1") {
             final += " (" + monster.hp.formula + ")"; 
         }
     } else if (!monster.hp) {
