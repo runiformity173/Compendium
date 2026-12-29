@@ -213,6 +213,26 @@ function parseAbilityScores(monster) {
         </tbody>
     </table>`;
 }
+function parseSkills(monster) {
+    if (!monster.skill) return "";
+    const final = [];
+    for (const [skill, bonus] of Object.entries(monster.skill)) {
+        if (skill == "other") continue;
+        final.push(capitalize(skill) + " " + bonus);
+    }
+    for (const i of monster.skill.other || "") {
+        if (i.oneOf) {
+            const others = [];
+            for (const [skill, bonus] of Object.entries(i.oneOf)) {
+                others.push(capitalize(skill) + " " + bonus);
+            }
+            final.push((final?"plus o":"O")+"ne of the following: "+listFormat(others,"or"));
+        } else {
+            console.error("Unable to parse skills for monster:",getNameForMonster(monster));
+        }
+    }
+    return `<b>Skills</b> ${final.join(", ")}`
+}
 const spellcastingFrequencyMap = {
     "1":"1/{freq}:",
     "1e":"1/{freq} Each:",
@@ -342,6 +362,9 @@ function getMonsterHTML(tempMonster) {
     body += parseSpeed(monster);
     body += "</p>";
 	body += parseAbilityScores(monster);
+    body += "<p>";
+    body += parseSkills(monster);
+    body += "</p>";
 	body += parseSection(monster.trait,"<h4>Traits</h4>");
 	body += parseSection(monster.action,"<h4>Actions</h4>");
 	body += parseSection(monster.bonus,"<h4>Bonus Actions</h4>");
