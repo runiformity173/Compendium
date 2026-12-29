@@ -264,7 +264,7 @@ function parseImmunes(monster) {
 }
 function parseSenses(monster) {
     if (!monster.senses && !monster.skill?.perception && !monster.wis) return "";
-    const senses = Array.from(monster.senses);
+    const senses = Array.from(monster.senses || []);
     if (monster.wis || monster.skill?.perception) senses.push("Passive Perception "+eval(10+(monster.skill?.perception || getAbilityScoreModifier(monster.wis))));
     return "<b>Senses</b> " + capitalize(senses.join(", ")) + "<br>";
 }
