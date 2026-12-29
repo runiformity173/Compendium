@@ -486,6 +486,11 @@ function getMonsterHTML(tempMonster) {
 		}
 		body += parseSection(monster.mythic,mythicActionHeader+"</p>");
 	}
+    if (monster.variant) {
+        for (const variant of monster.variant) {
+            body += parseEntry(variant);
+        }
+    }
 	return parseMonsterStrings(`
     <div class="d-flex"> 
         <div class="flex-grow-1"><h3>${monster.name}</h3></div>

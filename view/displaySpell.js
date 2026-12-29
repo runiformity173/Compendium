@@ -140,7 +140,7 @@ function loadTable(table) {
         for (let i = 0;i<table.colStyles.length;i++) {
             switch (style) {
                 case "":
-                const text = table.rows[j][i];
+                const text = parseEntry(table.rows[j][i]);
                 if (!text) break;
                 if (text?.width) {
                     finalBody += `<td colspan="${table.colStyles.length}">${text}</td>`;
@@ -262,14 +262,14 @@ function parseEntry(entry,avoidTitle=false) {
         return entry;
     }
     let final = "";
-    if (entry?.name && entry?.type != "inset" && entry?.type != "entries" && !avoidTitle) {
+    if (entry?.name && entry?.type != "inset" && entry?.type != "variant" && entry?.type != "entries" && !avoidTitle) {
         final += `<strong><em>${entry.name}.</em></strong> `;
     }
     if (entry?.type == "entries" || entry?.type == "item" || entry?.type == "itemSub") {
         let firstEntry = true;
         for (const subEntry of (entry.entries || [entry.entry])) {
             if (firstEntry) {
-                if (entry.type == "entries") final += `<strong><em>${entry.name}.</em></strong> `;
+                if (entry.type == "entries" && entry.name) final += `<strong><em>${entry.name}.</em></strong> `;
                 final += parseEntry(subEntry);
                 firstEntry = false;
             }
@@ -300,11 +300,11 @@ function parseEntry(entry,avoidTitle=false) {
     else if (entry?.type == "table") {
         return loadTable(entry);
     }
-    else if (entry?.type == "inset") {
-        final += "<div class='inset-block'>"
-        final += `<strong class='inset-block-title'>${entry.name}</strong><br>`;
+    else if (entry?.type == "inset" || entry?.type == "variant") {
+        final += "<br><div class='inset-block'>"
+        if (entry.name) final += `<strong class='inset-block-title'>${entry.name}</strong><br>`;
         for (const subEntry of entry.entries) {
-            final += parseEntry(subEntry);
+            final += "<p>"+parseEntry(subEntry)+"</p>";
         }
         final += "</div>";
     }

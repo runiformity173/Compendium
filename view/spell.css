@@ -89,6 +89,9 @@ html, body {
   .inset-block-title {
     font-family: "MrEaves";
     font-size: 120%;
+    & + br + p {
+      margin-top: 0;
+    }
   }
 }
 .item-display .hanging-indent {
