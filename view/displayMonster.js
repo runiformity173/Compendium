@@ -278,7 +278,13 @@ function parseGear(monster) {
 function parseSenses(monster) {
     if (!monster.senses && !monster.skill?.perception && !monster.wis) return "";
     const senses = Array.from(monster.senses || []);
-    if (monster.wis || monster.skill?.perception) senses.push("Passive Perception "+eval(10+(monster.skill?.perception || getAbilityScoreModifier(monster.wis))));
+    if (monster.wis || monster.skill?.perception) {
+        const skillBonus = monster.skill?.perception?.split?.(" ")?.[0];
+        const extraBonus = monster.skill?.perception?.split?.(" ")?.slice?.(1);
+        const bonus = eval(10+(skillBonus || getAbilityScoreModifier(monster.wis)));
+        senses.push("Passive Perception " 
+            + bonus + (extraBonus ? " " + extraBonus.join(" ") : ""));
+    }
     return "<b>Senses</b> " + capitalize(senses.join(", ")) + "<br>";
 }
 function parseLanguages(monster) {
