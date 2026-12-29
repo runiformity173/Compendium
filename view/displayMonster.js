@@ -285,7 +285,7 @@ function parseSenses(monster) {
         const extraBonus = monster.skill?.perception?.split?.(" ")?.slice?.(1);
         const bonus = eval(10+(skillBonus || getAbilityScoreModifier(monster.wis)));
         senses.push("Passive Perception " 
-            + bonus + (extraBonus ? " " + extraBonus.join(" ") : ""));
+            + (monster.passive || bonus + (extraBonus ? " " + extraBonus.join(" ") : "")));
     }
     return "<b>Senses</b> " + capitalize(senses.join(", ")) + "<br>";
 }
