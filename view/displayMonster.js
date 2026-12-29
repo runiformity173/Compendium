@@ -262,6 +262,19 @@ function parseImmunes(monster) {
     if (monster.conditionImmune) final.push(parseResistsAndImmunes(monster,"conditionImmune"));
     return "<b>Immunities</b> " + final.join("; ") + "<br>";
 }
+function parseGear(monster) {
+    if (!monster.gear) return "";
+    let final = [];
+    for (const gear of monster.gear) {
+        if (typeof gear == "string") final.push(`{@item ${capitalize(gear)}}`);
+        else {
+            let str = `{@item ${capitalize(gear.item)}${gear.displayName ? "|" + gear.displayName : ""}}`;
+            if (gear.quantity) str += ` (${gear.quantity})`;
+            final.push(str);
+        }
+    }
+    return "<b>Gear</b> " + final.join(", ") + "<br>";
+}
 function parseSenses(monster) {
     if (!monster.senses && !monster.skill?.perception && !monster.wis) return "";
     const senses = Array.from(monster.senses || []);
@@ -401,6 +414,7 @@ function getMonsterHTML(tempMonster) {
     body += parseSkills(monster);
     body += parseResists(monster);
     body += parseImmunes(monster);
+    body += parseGear(monster);
     body += parseSenses(monster);
     body += "</p>";
 	body += parseSection(monster.trait,"<h4>Traits</h4>");
