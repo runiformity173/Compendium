@@ -416,6 +416,7 @@ function getMonsterHTML(tempMonster) {
     body += parseImmunes(monster);
     body += parseGear(monster);
     body += parseSenses(monster);
+    body += `<b>Languages</b> ${(monster.languages || ["None"]).join(", ")}<br>`;
     body += "</p>";
 	body += parseSection(monster.trait,"<h4>Traits</h4>");
 	body += parseSection(monster.action,"<h4>Actions</h4>");
