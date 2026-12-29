@@ -68,25 +68,28 @@ const crToProfBonusMap = {"0":2,"1":2,"2":2,"3":2,"4":2,"5":3,"6":3,"7":3,"8":3,
 const crToXPMap = {"0":10,"1/8":25,"1/4":50,"1/2":100,"1":200,"2":450,"3":700,"4":1100,"5":1800,"6":2300,"7":2900,"8":3900,"9":5000,"10":5900,"11":7200,"12":8400,"13":10000,"14":11500,"15":13000,"16":15000,"17":18000,"18":20000,"19":22000,"20":25000,"21":33000,"22":41000,"23":50000,"24":62000,"25":75000,"26":90000,"27":105000,"28":120000,"29":135000,"30":155000};
 function parseHeader(monster) {
     let header = listFormat(monster.size.map(o=>sizeMap[o]),"or");
+    if (monster.sizeNote) header += " " + monster.sizeNote;
     if (monster.type) {
         if (monster.type?.swarmSize) {
-            header += " swarm of "+sizeMap[monster.type.swarmSize];
-            header += " " + (monster.type.type in specialTypePlurals ? specialTypePlurals[monster.type.type] : monster.type.type + "s");
+            header += " swarm of "+capitalize(sizeMap[monster.type.swarmSize]);
+            header += " " + capitalize(monster.type.type in specialTypePlurals ? specialTypePlurals[monster.type.type] : monster.type.type + "s");
         } else if (monster.type?.type?.choose) {
-            header += " " + listFormat(monster.type.type.choose,"or") + " (Your Choice)";
+            header += " " + capitalize(listFormat(monster.type.type.choose,"or")) + " (Your Choice)";
         } else if (monster.type) {
-            header += " " + (monster.type.type || monster.type);
+            header += " " + capitalize(monster.type.type || monster.type);
         }
         if (monster.type?.tags) {
-            header += ` (${monster.type.tags.map(o=>o.prefix && !o.prefixHidden?o.prefix + " " + o.tag:(o.tag || o)).join(", ")})`
+            header += capitalize(` (${monster.type.tags.map(o=>o.prefix && !o.prefixHidden?o.prefix + " " + o.tag:(o.tag || o)).join(", ")})`);
         }
     } else {
         console.error("Monster without type:",getNameForMonster(monster));
     }
     if (monster.alignment) {
-        header += ", " + parseAlignment(monster.alignment);
+        header += ", ";
+        if (monster.alignmentPrefix) header += monster.alignmentPrefix + " ";
+        header += capitalize(parseAlignment(monster.alignment));
     }
-    return capitalize(header);
+    return header;
 }
 function parseAC(monster) {
     let final = "";
@@ -457,9 +460,11 @@ function getMonsterHTML(tempMonster) {
     body += parseCR(monster);
     body += "</p>";
 	body += parseSection(monster.trait,"<h4>Traits</h4>");
-	body += parseSection(monster.action,"<h4>Actions</h4>");
+	body += parseSection(monster.action,`<h4>Actions${monster.actionNote ? " (" + monster.actionNote + ")":""}</h4>`);
 	body += parseSection(monster.bonus,"<h4>Bonus Actions</h4>");
-	body += parseSection(monster.reaction,"<h4>Reactions</h4>");
+    let reactionHeader = `<h4>Reactions${monster.reactionNote ? " (" + monster.reactionNote + ")":""}</h4>`;
+    if (monster.reactionHeader) reactionHeader += `<p>${monster.reactionHeader}</p>`;
+	body += parseSection(monster.reaction,reactionHeader);
 	if (monster.legendary) {
 		let legendaryActionHeader = "<h4>Legendary Actions</h4><p><em>";
 		if (monster.legendaryHeader) {
@@ -468,7 +473,7 @@ function getMonsterHTML(tempMonster) {
 			legendaryActionHeader += "Legendary Action Uses: ";
 			legendaryActionHeader += monster.legendaryActions || 3;
 			if (monster.legendaryActionsLair)
-				legendaryActionHeader += " (" + monster.legendaryActionsLair + " in lair)";
+				legendaryActionHeader += " (" + monster.legendaryActionsLair + " "+(monster.legendaryActionsLairCondition || "in lair")+")";
 		}
 		body += parseSection(monster.legendary,legendaryActionHeader+"</em></p>");
 	}
