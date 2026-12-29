@@ -161,6 +161,58 @@ function parseInitiative(monster) {
     let bonus = getAbilityScoreModifier(monster.dex + (monster.initiative?.proficiency || 0) * 2 * monster.pb);
     return `<b>Initiative</b> ${bonus} (${eval(10+bonus)})`;
 }
+function parseAbilityScores(monster) {
+    if (!monster.dex) return "";
+    const saves = monster.save || {};
+    for (const i of ["str","dex","con","int","wis","cha"]) {
+        saves[i] = saves[i] || getAbilityScoreModifier(monster[i]);
+    }
+    return `<table class="ability-score-table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>MOD</th>
+                <th>SAVE</th>
+                <th class="as-table-padding"></th>
+                <th></th>
+                <th>MOD</th>
+                <th>SAVE</th>
+                <th class="as-table-padding"></th>
+                <th></th>
+                <th>MOD</th>
+                <th>SAVE</th>
+            </tr>
+        </thead>
+        <tbody class="tableBody">
+            <tr>
+                <td><b class="as-name">Str</b> ${monster.str}</td>
+                <td>${getAbilityScoreModifier(monster.str)}</td>
+                <td>${saves.str}</td>
+                <td class="as-table-padding"></td>
+                <td><b class="as-name">Dex</b> ${monster.dex}</td>
+                <td>${getAbilityScoreModifier(monster.dex)}</td>
+                <td>${saves.dex}</td>
+                <td class="as-table-padding"></td>
+                <td><b class="as-name">Con</b> ${monster.con}</td>
+                <td>${getAbilityScoreModifier(monster.con)}</td>
+                <td>${saves.con}</td>
+            </tr>
+            <tr>
+                <td><b class="as-name">Int</b> ${monster.int}</td>
+                <td>${getAbilityScoreModifier(monster.int)}</td>
+                <td>${saves.int}</td>
+                <td class="as-table-padding"></td>
+                <td><b class="as-name">Wis</b> ${monster.wis}</td>
+                <td>${getAbilityScoreModifier(monster.wis)}</td>
+                <td>${saves.wis}</td>
+                <td class="as-table-padding"></td>
+                <td><b class="as-name">Cha</b> ${monster.cha}</td>
+                <td>${getAbilityScoreModifier(monster.cha)}</td>
+                <td>${saves.cha}</td>
+            </tr>
+        </tbody>
+    </table>`;
+}
 const spellcastingFrequencyMap = {
     "1":"1/{freq}:",
     "1e":"1/{freq} Each:",
@@ -289,6 +341,7 @@ function getMonsterHTML(tempMonster) {
     body += parseHP(monster);
     body += parseSpeed(monster);
     body += "</p>";
+	body += parseAbilityScores(monster);
 	body += parseSection(monster.trait,"<h4>Traits</h4>");
 	body += parseSection(monster.action,"<h4>Actions</h4>");
 	body += parseSection(monster.bonus,"<h4>Bonus Actions</h4>");
