@@ -14,7 +14,7 @@ function setDatatype() {
 function testAll() {
 	for (const item of DATATYPE.allItems) {
 		const html = DATATYPE.getHTML(item);
-		if (html.includes("@")) {
+		if (html.includes("ndefined") || html.includes("bject]")) {
             console.log(`http://localhost:5500/view/?${DATATYPE.name}#${DATATYPE.getName(item)}`);
         }
 	}
