@@ -26,13 +26,43 @@ books += [
         "source":"MCV2DC",
     },
     {
-        "name":"Misplaced Creatures",
+        "name":"Monstrous Compendium Volume 3: Minecraft Creatures",
+        "source":"MCV3MC",
+    },
+    {
+        "name":"Misplaced Monsters: Volume 2",
         "source":"MisMV2",
+    },
+    {
+        "name":"Misplaced Monsteres: Volume 1",
+        "source":"MisMV1",
+    },
+    {
+        "name":"Vecna Dossier",
+        "source":"VD",
+    },
+    {
+        "name":"Mordenkainen's Fiendish Folio",
+        "source":"MFF",
+    },
+    {
+        "name":"Project_Lamordia",
+        "source":"PL",
+    },
+    {
+        "name":"Sapphire Anniversary Dice Set",
+        "source":"SADS",
+    },
+    {
+        "name":"Essentials Kit",
+        "source":"ESK",
     },
 ]
 from scripts import generateSpellData
 from scripts import generateFeatData
 from scripts import generateItemData
+from scripts import generateMonsterData
 generateSpellData.generate(books, affiliates, json)
 generateFeatData.generate(books, affiliates, json)
 generateItemData.generate(books, affiliates, json)
+generateMonsterData.generate(books, affiliates, json)

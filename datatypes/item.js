@@ -14,8 +14,8 @@ function getItemByName(name,list=items) {
                 return item;
             }
         }
-        console.log("no item found with name",name)
-        console.log("parsed name \"" + itemName + "\" and source \"" + itemSource + "\"")
+        // console.log("no item found with name",name)
+        // console.log("parsed name \"" + itemName + "\" and source \"" + itemSource + "\"")
     } else {
         let best;
         let bestDist = Infinity;

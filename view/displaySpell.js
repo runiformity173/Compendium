@@ -53,13 +53,17 @@ function parseStrings(str) {
             const searchableName = (final.replaceAll(" ", "-") + (match.includes("|")?"--"+match.split("|")[1].replaceAll("}",""):"")).toLowerCase();
             const encodedName = encodeURIComponent(searchableName).replaceAll("'","%27");
             if (match.includes("@creature")) {
-                final = `<a href='https://runiformity173.github.io/dnd/MonsterSearch/display/#${final.replaceAll(' ','-')}' target='_blank'>${final}</a>`
+                final = `<a href='https://runiformity173.github.io/Compendium/view/?monster#${encodedName}' target='_blank'>${final}</a>`
             } else if (match.includes("@spell")) {
                 final = `<a href='https://runiformity173.github.io/Compendium/view/?spell#${encodedName}' target='_blank'>${final}</a>`
             } else if (match.includes("@item") && getItemByName(searchableName)) {
                 final = `<a href='https://runiformity173.github.io/Compendium/view/?item#${encodedName}' target='_blank'>${final}</a>`
+            } else if (match.includes("@feat") && getFeatByName(searchableName)) {
+                final = `<a href='https://runiformity173.github.io/Compendium/view/?feat#${encodedName}' target='_blank'>${final}</a>`
             } else if (match.includes("@i ")) {
                 final = `<i>${final}</i>`;
+            } else if (match in attackMatches) {
+                final = attackMatches[match];
             } else if (match.includes("@b ")) {
                 final = `<b>${final}</b>`;
             } else if (match.includes("@dc ")) {
@@ -70,8 +74,10 @@ function parseStrings(str) {
                 final = final + "%";
             } else if (match.includes("@filter ")) {
                 final = final.split("|")[0];
+            } else if (match.includes("@hit ")) {
+                final = "+"+final.split("|")[0]+" to hit";
             } else {
-                const splat = match.split("|");
+                const splat = match.split(/\|+/g);
                 if (splat.length == 3) {
                     final = splat[splat.length-1].replace(/[{}]/g,"").trim();
                 }
@@ -134,7 +140,7 @@ function loadTable(table) {
         for (let i = 0;i<table.colStyles.length;i++) {
             switch (style) {
                 case "":
-                const text = table.rows[j][i];
+                const text = parseEntry(table.rows[j][i]);
                 if (!text) break;
                 if (text?.width) {
                     finalBody += `<td colspan="${table.colStyles.length}">${text}</td>`;
@@ -170,10 +176,20 @@ function listFormat(elements, connector="and") {
 }
 function capitalize(string) {
     if (!string) return string;
-    return string.split(/((?<=[\(\s])|(?=[\(\)\s]))/).map(o=>(
-        ["a","an","the","or","by","and","at","for","in","of","on","to","up","with","so","nor","yet"].includes(o.toLowerCase()) ? o :
+    return string.split(/((?<=[\(\s\.])|(?=[\(\)\s\.]))/).map(o=>(
+        ["a","an","the","or","by","and","at","for","in","of","on","to","up","with","so","nor","yet","ft"].includes(o.toLowerCase()) ? o :
         (o[0] || "").toUpperCase() + o.slice(1)
     )).join("").replaceAll("(S)","(s)");
+}
+function numberFormat(num) {
+    let final = [];
+    num = String(num || 0);
+    while (num.length > 3) {
+        final.unshift(num.slice(-3));
+        num = num.slice(0,-3);
+    }
+    if (num) final.unshift(num);
+    return final.join(",");
 }
 function parseTime(times, ritual=false) {
     const results = [];
@@ -246,18 +262,32 @@ function parseEntry(entry,avoidTitle=false) {
         return entry;
     }
     let final = "";
-    if (entry?.name && entry?.type != "inset" && !avoidTitle) {
+    if (entry?.name && entry?.type != "inset" && entry?.type != "variant" && entry?.type != "entries" && !avoidTitle && entry.type != "spellcasting") {
         final += `<strong><em>${entry.name}.</em></strong> `;
     }
-    if (entry?.type == "entries" || entry?.type == "item") {
+    if (entry?.type == "entries" || entry?.type == "item" || entry?.type == "itemSub") {
+        let firstEntry = true;
         for (const subEntry of (entry.entries || [entry.entry])) {
-            final += parseEntry(subEntry);
+            if (firstEntry) {
+                if (entry.type == "entries" && entry.name) final += `<strong><em>${entry.name}.</em></strong> `;
+                final += parseEntry(subEntry);
+                firstEntry = false;
+            }
+            else {
+                if (entry.type != "itemSub") final += "<p>";
+                else final += "<br>";
+                final += parseEntry(subEntry);
+                if (entry.type != "itemSub") final += "</p>";
+            }
         }
     }
-    if (entry?.type == "list") {
+    else if (entry?.type == "list") {
         if (entry?.style == "list-hang-notitle") {
             for (const item of entry.items) {
-                final += `<p class="hanging-indent">${item.name ? item.name + ". " : ""}${parseEntry(item,true)}</p>`;
+                if (item.type == "itemSub")
+                    final += `<p class="hanging-indent">${item.name ? "<em>"+item.name+"</em>" + ". " : ""}${parseEntry(item,true)}</p>`;
+                else
+                    final += `<p class="hanging-indent">${item.name ? item.name + ". " : ""}${parseEntry(item,true)}</p>`;
             }
         } else {
             final += "<ul>";
@@ -265,19 +295,23 @@ function parseEntry(entry,avoidTitle=false) {
                 final += `<li>${parseEntry(item)}</li>`;
             }
             final += "</ul>";
+        }
     }
-    }
-    if (entry?.type == "table") {
+    else if (entry?.type == "table") {
         return loadTable(entry);
     }
-    if (entry?.type == "inset") {
-        final += "<div class='inset-block'>"
-        final += `<strong class='inset-block-title'>${entry.name}</strong><br>`;
+    else if (entry?.type == "inset" || entry?.type == "variant") {
+        final += "<br><div class='inset-block'>"
+        if (entry.name) final += `<strong class='inset-block-title'>${entry.name}</strong><br>`;
         for (const subEntry of entry.entries) {
-            final += parseEntry(subEntry);
+            final += "<p>"+parseEntry(subEntry)+"</p>";
         }
         final += "</div>";
     }
+    else if (entry?.type == "spellcasting") {
+        final += parseEntry(parseSpellcasting(entry));
+    }
+    final = final.replaceAll(/(:\.)|(:<\/em>.)/g,":");
     return final;
 }
 function getSpellHTML(spell) {
@@ -290,8 +324,10 @@ function getSpellHTML(spell) {
     const levelAndSchool = spell.level == 0 ? school + " Cantrip" : `Level ${spell.level} ${school}`;
     spell.classes.sort();
     return parseStrings(`
-    <div class="item-source" title="${DATATYPE.sourceDict[spell.source]}"><h3>${spell.source}</h3></div>
-    <h3>${spell.name}</h3>
+    <div class="d-flex"> 
+        <div class="flex-grow-1"><h3>${spell.name}</h3></div>
+        <div class="item-source" title="${DATATYPE.sourceDict[spell.source]}"><h3>${spell.source}</h3></div>
+    </div>
     <p><em>${levelAndSchool} (${spell.classes.map(capitalize).join(", ")})</em></p>
     <dl>
         <dt><strong>Casting Time:</strong></dt>
