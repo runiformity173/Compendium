@@ -331,54 +331,59 @@ const spellcastingFrequencyMap = {
     "rest":"Rest",
     "restLong":"Long Rest",
 };
+function parseSpellcasting(spells) {
+    const out = {
+        name: spells.name,
+        entries: [],
+        type: "item",
+    };
+    if (spells.headerEntries) out.entries.push(...spells.headerEntries);
+    const entries = [];
+    if (spells.will) {
+        const e = spells.will.filter(o=>!o.hidden).join(", ");
+        if (e) {
+            entries.push({
+                type: "item",
+                name: "At Will:",
+                entry: e,
+            });
+        }
+    }
+    for (const freq of ["daily","rest","restLong"]) {
+        for (const [key, val] of Object.entries(spells[freq] || {})) {
+            entries.push({
+                type: "item",
+                name: spellcastingFrequencyMap[key].replaceAll("{freq}",spellcastingFrequencyMap[freq]),
+                entry: val.filter(o=>!o.hidden).join(", "),
+            });
+        }
+    }
+    if (spells.spells) {
+        for (let i = 0; i < 10; i++) {
+            const val = spells.spells[i];
+            if (val) {
+                entries.push({
+                    type: "item",
+                    name: i?`Level ${i}${val.slots ? " (" + val.slots + " slot"+(val.slots>1?"s":"")+")" : ""}:`:"Cantrips (at will):",
+                    entry: val.spells.filter(o=>!o.hidden).join(", "),
+                });
+            }
+        }
+    }
+    out.entries.push({
+        type: "list",
+        style: "list-hang-notitle",
+        items: entries,
+    });
+    if (spells.footerEntries) out.entries.push(...spells.footerEntries);
+    return out;
+}
 function evaluateSpellcasting(monster) {
     for (const spells of monster.spellcasting || []) {
         for (const hidden of spells.hidden || []) delete spells[hidden];
         if (!spells.displayAs) spells.displayAs = "trait";
         monster[spells.displayAs] = monster[spells.displayAs] || [];
-        monster[spells.displayAs].push({
-            name: spells.name,
-            entries: [],
-        });
-        if (spells.headerEntries) monster[spells.displayAs].at(-1).entries.push(...spells.headerEntries);
-        const entries = [];
-        if (spells.will) {
-            const e = spells.will.filter(o=>!o.hidden).join(", ");
-            if (e) {
-                entries.push({
-                    type: "item",
-                    name: "At Will:",
-                    entry: e,
-                });
-            }
-        }
-        for (const freq of ["daily","rest","restLong"]) {
-            for (const [key, val] of Object.entries(spells[freq] || {})) {
-                entries.push({
-                    type: "item",
-                    name: spellcastingFrequencyMap[key].replaceAll("{freq}",spellcastingFrequencyMap[freq]),
-                    entry: val.filter(o=>!o.hidden).join(", "),
-                });
-            }
-        }
-        if (spells.spells) {
-            for (let i = 0; i < 10; i++) {
-                const val = spells.spells[i];
-                if (val) {
-                    entries.push({
-                        type: "item",
-                        name: i?`Level ${i}${val.slots ? " (" + val.slots + " slots)" : ""}:`:"Cantrips (at will):",
-                        entry: val.spells.filter(o=>!o.hidden).join(", "),
-                    });
-                }
-            }
-        }
-        monster[spells.displayAs].at(-1).entries.push({
-            type: "list",
-            style: "list-hang-notitle",
-            items: entries,
-        });
-        if (spells.footerEntries) monster[spells.displayAs].at(-1).entries.push(...spells.footerEntries);
+        monster[spells.displayAs].push({entries:[spells]});
     }
 }
 const attackMatches = {

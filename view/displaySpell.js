@@ -262,7 +262,7 @@ function parseEntry(entry,avoidTitle=false) {
         return entry;
     }
     let final = "";
-    if (entry?.name && entry?.type != "inset" && entry?.type != "variant" && entry?.type != "entries" && !avoidTitle) {
+    if (entry?.name && entry?.type != "inset" && entry?.type != "variant" && entry?.type != "entries" && !avoidTitle && entry.type != "spellcasting") {
         final += `<strong><em>${entry.name}.</em></strong> `;
     }
     if (entry?.type == "entries" || entry?.type == "item" || entry?.type == "itemSub") {
@@ -307,6 +307,9 @@ function parseEntry(entry,avoidTitle=false) {
             final += "<p>"+parseEntry(subEntry)+"</p>";
         }
         final += "</div>";
+    }
+    else if (entry?.type == "spellcasting") {
+        final += parseEntry(parseSpellcasting(entry));
     }
     final = final.replaceAll(/(:\.)|(:<\/em>.)/g,":");
     return final;
